@@ -1,0 +1,16 @@
+# systemd user service. Install:
+#   cp deploy/gomii.service ~/.config/systemd/user/
+#   systemctl --user enable --now gomii
+#   loginctl enable-linger     # keep it running when you are logged out
+[Unit]
+Description=GoMii, gohome sessions in the browser
+
+[Service]
+ExecStart=%h/.local/bin/gomii
+Restart=on-failure
+RestartSec=5
+# Stop only GoMii itself: a gohome run goes on without it.
+KillMode=process
+
+[Install]
+WantedBy=default.target
