@@ -41,7 +41,7 @@ func TestPasswd(t *testing.T) {
 	if err := gomii(t, dir, password+"\n", "passwd"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := auth.Open(filepath.Join(dir, "auth.json")).Login("", password); err != nil {
+	if _, _, err := auth.Open(filepath.Join(dir, "auth.json")).Login("", password); err != nil {
 		t.Error(err)
 	}
 	if info, _ := os.Stat(dir); info.Mode().Perm() != 0o700 {

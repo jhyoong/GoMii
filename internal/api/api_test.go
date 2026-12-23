@@ -24,6 +24,7 @@ type fixture struct {
 	*httptest.Server
 	log    *runner.Log
 	cookie *http.Cookie
+	key    string
 }
 
 func start(t *testing.T, https bool) *fixture {
@@ -61,6 +62,9 @@ func (f *fixture) do(t *testing.T, method, path, body string, edit ...func(*http
 	if f.cookie != nil {
 		req.AddCookie(f.cookie)
 	}
+	if f.key != "" {
+		req.Header.Set("X-GoMii-Key", f.key)
+	}
 	for _, e := range edit {
 		e(req)
 	}
@@ -75,10 +79,15 @@ func (f *fixture) do(t *testing.T, method, path, body string, edit ...func(*http
 func (f *fixture) login(t *testing.T) *http.Cookie {
 	t.Helper()
 	res := f.do(t, "POST", "/api/login", `{"password":"`+password+`"}`)
-	if res.StatusCode != http.StatusNoContent || len(res.Cookies()) != 1 {
+	if res.StatusCode != http.StatusOK || len(res.Cookies()) != 1 {
 		t.Fatalf("login: %s, %d cookies", res.Status, len(res.Cookies()))
 	}
 	f.cookie = res.Cookies()[0]
+	var out struct{ Key string }
+	if err := json.NewDecoder(res.Body).Decode(&out); err != nil || out.Key == "" {
+		t.Fatalf("no key: %v", err)
+	}
+	f.key = out.Key
 	return f.cookie
 }
 
@@ -136,6 +145,26 @@ func TestLogout(t *testing.T) {
 	}
 	if res := f.do(t, "GET", "/api/state", ""); res.StatusCode != http.StatusUnauthorized {
 		t.Errorf("the old cookie still works: %s", res.Status)
+	}
+}
+
+// The browser sends the cookie to every HTTPS port of the host. Whoever gets it
+// there must not be able to do anything with it.
+func TestCookieAloneChangesNothing(t *testing.T) {
+	f := start(t, true)
+	f.login(t)
+	key := f.key
+	for _, bad := range []string{"", "wrong", f.cookie.Value} {
+		f.key = bad
+		for _, method := range []string{"POST", "PUT", "PATCH", "DELETE"} {
+			if res := f.do(t, method, "/api/logout", ""); res.StatusCode != http.StatusUnauthorized {
+				t.Errorf("%s with key %q: %s", method, bad, res.Status)
+			}
+		}
+	}
+	f.key = key
+	if res := f.do(t, "POST", "/api/logout", ""); res.StatusCode != http.StatusNoContent {
+		t.Errorf("with the key: %s", res.Status)
 	}
 }
 

@@ -51,6 +51,7 @@ func (p *passwordHash) of(password string) []byte {
 
 type login struct {
 	Hash    []byte    `json:"hash"`
+	KeyHash []byte    `json:"keyHash"`
 	Expires time.Time `json:"expires"`
 }
 
@@ -141,62 +142,78 @@ func (s *Store) SetPassword(password string) error {
 	return s.write(file{Password: p})
 }
 
-// Login checks the password sent from a client address and returns the value for the cookie.
-func (s *Store) Login(address, password string) (string, error) {
+// Login checks the password sent from a client address and returns the value for the
+// cookie, and the key that each change must carry too.
+func (s *Store) Login(address, password string) (token, key string, err error) {
 	s.attemptMu.Lock()
 	defer s.attemptMu.Unlock()
 	maps.DeleteFunc(s.failures, func(_ string, f failure) bool { return time.Since(f.nextTry) > forgetAfter })
 	failed := s.failures[address]
 	if wait := time.Until(failed.nextTry); wait > 0 {
-		return "", &TooManyError{wait}
+		return "", "", &TooManyError{wait}
 	}
 	f, err := s.read()
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
 	if f.Password == nil {
-		return "", errors.New("no password is set: run `gomii passwd`")
+		return "", "", errors.New("no password is set: run `gomii passwd`")
 	}
 	if subtle.ConstantTimeCompare(f.Password.of(password), f.Password.Hash) != 1 {
 		failed.count++
 		failed.nextTry = time.Now().Add(waitAfter(failed.count))
 		s.failures[address] = failed
-		return "", ErrWrongPassword
+		return "", "", ErrWrongPassword
 	}
 	delete(s.failures, address)
 	return s.addLogin(f.Password)
 }
 
-func (s *Store) addLogin(checked *passwordHash) (string, error) {
+func (s *Store) addLogin(checked *passwordHash) (token, key string, err error) {
 	unlock, err := s.lock()
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
 	defer unlock()
 	f, err := s.read()
 	if err != nil {
-		return "", err
+		return "", "", err
 	}
 	if f.Password == nil || !slices.Equal(f.Password.Hash, checked.Hash) {
-		return "", ErrWrongPassword // changed since the check
+		return "", "", ErrWrongPassword // changed since the check
 	}
-	token := rand.Text()
+	token, key = rand.Text(), rand.Text()
 	now := time.Now()
 	f.Logins = slices.DeleteFunc(f.Logins, func(l login) bool { return now.After(l.Expires) })
-	f.Logins = append(f.Logins, login{Hash: hashToken(token), Expires: now.Add(LoginLifetime)})
-	return token, s.write(f)
+	f.Logins = append(f.Logins, login{Hash: hashToken(token), KeyHash: hashToken(key), Expires: now.Add(LoginLifetime)})
+	return token, key, s.write(f)
 }
 
 // Valid reports whether the cookie value belongs to a login.
 func (s *Store) Valid(token string) bool {
+	_, ok := s.find(token)
+	return ok
+}
+
+// ValidKey reports whether key was given out together with this cookie value.
+func (s *Store) ValidKey(token, key string) bool {
+	l, ok := s.find(token)
+	return ok && subtle.ConstantTimeCompare(l.KeyHash, hashToken(key)) == 1
+}
+
+func (s *Store) find(token string) (login, bool) {
 	f, err := s.read()
 	if err != nil {
-		return false
+		return login{}, false
 	}
 	hash, now := hashToken(token), time.Now()
-	return slices.ContainsFunc(f.Logins, func(l login) bool {
+	i := slices.IndexFunc(f.Logins, func(l login) bool {
 		return subtle.ConstantTimeCompare(l.Hash, hash) == 1 && now.Before(l.Expires)
 	})
+	if i < 0 {
+		return login{}, false
+	}
+	return f.Logins[i], true
 }
 
 func (s *Store) Logout(token string) error {

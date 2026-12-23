@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks'
-import { logout, type Project } from './api'
+import { ApiError, logout, type Project } from './api'
 
 export function Sessions({ projects, loggedOut }: { projects: Project[]; loggedOut: () => void }) {
   const [error, setError] = useState('')
@@ -9,6 +9,7 @@ export function Sessions({ projects, loggedOut }: { projects: Project[]; loggedO
       await logout()
       loggedOut()
     } catch (e) {
+      if (e instanceof ApiError && e.status === 401) return loggedOut()
       setError((e as Error).message)
     }
   }

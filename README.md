@@ -31,7 +31,7 @@ make test
 
    `hosts` lists each name or address you type in the browser. PLAN.md shows the other settings and three ways to get a certificate. A renewed certificate is used without a restart.
 
-   Browsers send GoMii's login cookie to every HTTPS port of the same host name. Do not open another HTTPS server, such as one the agent started, under a name you use for GoMii.
+   Browsers send GoMii's login cookie to every HTTPS port of the same host name. A server there cannot change or approve anything with it, but it can read what GoMii shows. Better give GoMii a name of its own.
 2. `gomii passwd` sets the password. It also logs out all devices.
 3. `gomii` starts the server on port 8443. To keep it running, see the service files in [deploy](deploy).
 

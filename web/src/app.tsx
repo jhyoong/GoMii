@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'preact/hooks'
-import { ApiError, getProjects, getState, type Project } from './api'
+import { ApiError, getProjects, getState, hasKey, type Project } from './api'
 import { follow, type Stream } from './stream'
 import { Login } from './login'
 import { Sessions } from './sessions'
@@ -23,6 +23,10 @@ export function App() {
     async function load() {
       const me = ++newest
       clearTimeout(retry)
+      if (!hasKey()) {
+        setView({ name: 'login' }) // the cookie alone is not enough
+        return
+      }
       try {
         const [state, projects] = await Promise.all([getState(), getProjects()])
         if (gone || me !== newest) return

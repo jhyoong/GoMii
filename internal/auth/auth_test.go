@@ -27,7 +27,7 @@ func newStore(t *testing.T) *Store {
 
 func mustLogin(t *testing.T, s *Store) string {
 	t.Helper()
-	token, err := s.Login(phone, password)
+	token, _, err := s.Login(phone, password)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -36,7 +36,7 @@ func mustLogin(t *testing.T, s *Store) string {
 
 func TestLogin(t *testing.T) {
 	s := newStore(t)
-	if _, err := s.Login(phone, "wrong"); !errors.Is(err, ErrWrongPassword) {
+	if _, _, err := s.Login(phone, "wrong"); !errors.Is(err, ErrWrongPassword) {
 		t.Errorf("wrong password: %v", err)
 	}
 	token := mustLogin(t, s)
@@ -45,6 +45,32 @@ func TestLogin(t *testing.T) {
 	}
 	if s.Valid("") || s.Valid(token+"x") {
 		t.Error("an unknown token is valid")
+	}
+}
+
+func TestKeyBelongsToItsLogin(t *testing.T) {
+	s := newStore(t)
+	token, key, err := s.Login(phone, password)
+	if err != nil {
+		t.Fatal(err)
+	}
+	other, otherKey, err := s.Login(phone, password)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !s.ValidKey(token, key) || !s.ValidKey(other, otherKey) {
+		t.Error("a right key is refused")
+	}
+	for _, k := range []string{"", token, otherKey} {
+		if s.ValidKey(token, k) {
+			t.Errorf("key %q is accepted", k)
+		}
+	}
+	if s.ValidKey("", key) {
+		t.Error("the key works without the cookie")
+	}
+	if data, _ := os.ReadFile(s.path); bytes.Contains(data, []byte(key)) {
+		t.Error("the file holds the key")
 	}
 }
 
@@ -96,7 +122,7 @@ func TestNewPasswordEndsAllLogins(t *testing.T) {
 	if s.Valid(token) {
 		t.Error("old login still works")
 	}
-	if _, err := s.Login(phone, password); !errors.Is(err, ErrWrongPassword) {
+	if _, _, err := s.Login(phone, password); !errors.Is(err, ErrWrongPassword) {
 		t.Errorf("old password: %v", err)
 	}
 }
@@ -112,7 +138,7 @@ func TestNoPasswordSet(t *testing.T) {
 	if ok, err := s.HasPassword(); ok || err != nil {
 		t.Errorf("HasPassword: %v, %v", ok, err)
 	}
-	if _, err := s.Login(phone, ""); err == nil {
+	if _, _, err := s.Login(phone, ""); err == nil {
 		t.Error("logged in without a password")
 	}
 }
@@ -136,25 +162,25 @@ func TestAttemptsAreSlowedDown(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		s := newStore(t)
 		for range freeAttempts {
-			if _, err := s.Login(phone, "wrong"); !errors.Is(err, ErrWrongPassword) {
+			if _, _, err := s.Login(phone, "wrong"); !errors.Is(err, ErrWrongPassword) {
 				t.Fatal(err)
 			}
 		}
 		var wait *TooManyError
-		if _, err := s.Login(phone, password); !errors.As(err, &wait) {
+		if _, _, err := s.Login(phone, password); !errors.As(err, &wait) {
 			t.Fatalf("not slowed down: %v", err)
 		}
 		time.Sleep(wait.Wait)
-		if _, err := s.Login(phone, "wrong"); !errors.Is(err, ErrWrongPassword) {
+		if _, _, err := s.Login(phone, "wrong"); !errors.Is(err, ErrWrongPassword) {
 			t.Fatal(err)
 		}
 		first := wait.Wait
-		if _, err := s.Login(phone, password); !errors.As(err, &wait) || wait.Wait <= first {
+		if _, _, err := s.Login(phone, password); !errors.As(err, &wait) || wait.Wait <= first {
 			t.Fatalf("the wait does not grow: %v", err)
 		}
 		time.Sleep(wait.Wait)
 		mustLogin(t, s)
-		if _, err := s.Login(phone, "wrong"); !errors.Is(err, ErrWrongPassword) {
+		if _, _, err := s.Login(phone, "wrong"); !errors.Is(err, ErrWrongPassword) {
 			t.Fatal("a good login did not reset the count")
 		}
 		mustLogin(t, s)
@@ -203,7 +229,7 @@ func TestPasswordChangeDuringLogins(t *testing.T) {
 		if err := Open(server.path).SetPassword(next); err != nil {
 			t.Error(err)
 		}
-		if _, err := Open(server.path).Login(phone, next); err != nil {
+		if _, _, err := Open(server.path).Login(phone, next); err != nil {
 			t.Errorf("the new password is not in force: %v", err)
 		}
 	}

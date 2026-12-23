@@ -130,6 +130,7 @@ Uploads are saved in `~/.gomii/uploads`. gohome has read the file when it answer
 GoMii gives shell access to your machine. Treat it that way.
 
 - **Login:** one password, stored as an argon2id hash. Login attempts are slowed down. The cookie is `HttpOnly`, `Secure` and `SameSite=Strict`, and GoMii stores only a hash of its value.
+- **Key:** browsers send the cookie to every HTTPS port of the host, so also to a server the agent started. Login therefore also returns a key. The web app keeps it in `localStorage`, which is separate for each port, and every request that is not a GET must carry it as `X-GoMii-Key`. A GET must never change anything.
 - **Why hashes:** the agent's own shell can read GoMii's files and reach its port. It must not find anything there that lets it approve its own calls. In yolo mode this does not help: the agent can then do anything your user can.
 - **Requests from other sites:** `http.CrossOriginProtection` from the standard library, plus a list of allowed host names.
 - **Projects:** only folders in the config can be opened.

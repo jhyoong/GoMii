@@ -69,9 +69,18 @@ func secureHeaders(next http.Handler) http.Handler {
 	})
 }
 
+// needLogin wants the cookie, and for every change also the key. Browsers send
+// the cookie to all HTTPS ports of this host, so a server the agent started
+// could get it. They keep the key for this port only.
 func (s *server) needLogin(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if !s.auth.Valid(s.token(r)) {
+		ok := false
+		if r.Method == http.MethodGet || r.Method == http.MethodHead {
+			ok = s.auth.Valid(s.token(r))
+		} else {
+			ok = s.auth.ValidKey(s.token(r), r.Header.Get("X-GoMii-Key"))
+		}
+		if !ok {
 			fail(w, http.StatusUnauthorized, "Log in first.")
 			return
 		}
@@ -111,7 +120,7 @@ func (s *server) login(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	address, _, _ := net.SplitHostPort(r.RemoteAddr)
-	value, err := s.auth.Login(address, in.Password)
+	value, key, err := s.auth.Login(address, in.Password)
 	var wait *auth.TooManyError
 	switch {
 	case errors.As(err, &wait):
@@ -125,7 +134,7 @@ func (s *server) login(w http.ResponseWriter, r *http.Request) {
 		internal(w, err)
 	default:
 		s.setCookie(w, value, auth.LoginLifetime)
-		w.WriteHeader(http.StatusNoContent)
+		reply(w, map[string]string{"key": key})
 	}
 }
 
