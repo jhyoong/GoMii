@@ -15,3 +15,8 @@ test('a button with only an icon has its words', () => {
 test('the ring stays between empty and full', () => {
   expect([-1, 0, 34, 130].map((full) => part(Ring({ full })))).toEqual(['0 100', '0 100', '34 100', '100 100'])
 })
+
+// WebKit goes on turning a spinner that becomes another icon in place.
+test('another icon is another element', () => {
+  expect((Icon({ name: 'spinner' }) as any).key).not.toBe((Icon({ name: 'check' }) as any).key)
+})

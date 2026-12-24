@@ -214,7 +214,7 @@ button.line.stop {
 
 .soft-text {
   overflow-wrap: anywhere;
-  font-size: 0.9375rem;
+  font-size: 0.8125rem;
   color: var(--soft);
 }
 
@@ -250,7 +250,7 @@ fieldset {
 
 pre,
 .code {
-  font: 0.875rem/1.5 ui-monospace, monospace;
+  font: 0.8125rem/1.5 ui-monospace, monospace;
 }
 
 input.code {
@@ -527,6 +527,10 @@ legend {
   margin-top: 0.75rem;
 }
 
+.timeline > .call-line + .call-line {
+  margin-top: 0;
+}
+
 .timeline img {
   display: block;
   width: auto;
@@ -534,23 +538,26 @@ legend {
   height: auto;
   max-height: 16rem;
   margin-top: 0.5rem;
-  border-radius: 0.75rem;
+  border-radius: 0.625rem;
 }
 
 .user {
-  width: fit-content;
-  max-width: 88%;
-  margin-left: auto;
-  padding: 0.625rem 1rem;
-  border-radius: 1.25rem 1.25rem 0.25rem 1.25rem;
+  padding: 0.0625rem 0 0.0625rem 0.8125rem;
+  border-left: 3px solid var(--acc);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-  background: var(--card);
+  font-weight: 500;
+  color: var(--strong);
 }
 
+.user .soft-text {
+  font-weight: 400;
+}
+
+/* Not read by the model yet. */
 .user.pending {
-  border: 2px dashed var(--soft);
-  background: none;
+  border-left-style: dashed;
+  color: var(--text);
 }
 
 .markdown {
@@ -564,6 +571,11 @@ legend {
 
 .markdown .heading {
   font-weight: 600;
+  color: var(--strong);
+}
+
+.markdown .heading:is([aria-level='3'], [aria-level='4']) {
+  font-size: 1.0625rem;
 }
 
 .markdown :is(ul, ol) {
@@ -586,79 +598,100 @@ legend {
 }
 
 .markdown :is(th, td) {
+  min-width: 5rem;
+  overflow-wrap: break-word; /* the table scrolls instead */
   padding: 0.25rem 0.75rem 0.25rem 0;
   text-align: left;
   vertical-align: top;
 }
 
-summary {
-  min-height: 2.5rem;
-  line-height: 2.5rem;
+/* A call of a tool, or a thought: one line that opens. */
+.call-line summary {
+  display: flex;
+  gap: 0.625rem;
+  align-items: center;
+  min-height: 2.25rem;
+  list-style: none;
+  color: var(--soft);
   cursor: pointer;
 }
 
-.thinking {
-  color: var(--soft);
+.call-line summary::-webkit-details-marker {
+  display: none;
 }
 
-.thinking p {
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
+.call-line .icon {
+  width: 1.0625rem;
+  height: 1.0625rem;
 }
 
-.tool summary {
+.call-line .what {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
-  list-style: none;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.tool summary::-webkit-details-marker {
-  display: none;
+.call-line strong {
+  flex: none;
+  max-width: 50%;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.tool .line {
-  font: 0.875rem ui-monospace, monospace;
-  color: var(--soft);
+.call-line.running summary {
+  color: var(--acc);
 }
 
-.tool pre {
+.call-line .cross {
+  color: var(--stop);
+}
+
+.call-line .chevron {
+  transition: rotate 0.15s;
+}
+
+.call-line[open] .chevron {
+  rotate: 90deg;
+}
+
+.call-line[open] {
+  padding-bottom: 0.5rem;
+}
+
+.call-line > :not(summary) {
+  margin-left: 1.6875rem;
+}
+
+.call-line .button {
+  margin-bottom: 0.5rem;
+}
+
+.call-line pre {
   max-height: 20rem;
   margin-bottom: 0.5rem;
-  padding: 0.75rem 1rem;
+  padding: 0.5rem 0.75rem;
   overflow-y: auto;
-  border-radius: 0.75rem;
+  border-radius: 0.5rem;
   background: var(--card);
 }
 
-.state {
-  display: inline-block;
-  width: 0.75rem;
-  height: 0.75rem;
-  margin-right: 0.375rem;
-  border: 2px solid var(--soft);
-  border-radius: 50%;
+.tool-name {
+  margin-bottom: 0.25rem;
+  overflow-wrap: anywhere;
+  font-weight: 500;
 }
 
-.state.done {
-  border-color: var(--acc);
-  background: var(--acc);
-}
-
-.state.failed {
-  border-color: var(--stop);
-  border-radius: 0.125rem;
-  background: var(--stop);
-}
-
-.state.running {
-  border-color: var(--acc);
-  border-right-color: transparent;
-  animation: turn 1s linear infinite;
+.thought {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  color: var(--soft);
 }
 
 .doing {
-  font-weight: 600;
   color: var(--soft);
 }
 
@@ -669,9 +702,9 @@ summary {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .icon.spinner,
-  .state.running {
-    animation: none;
+  * {
+    animation: none !important;
+    transition: none !important;
   }
 }
 

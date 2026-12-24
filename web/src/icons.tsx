@@ -227,7 +227,7 @@ export type IconName = keyof typeof shapes
 
 /** Without a label the icon says nothing: the words are next to it. */
 export const Icon = ({ name, label }: { name: IconName; label?: string }) => (
-  <svg class={'icon ' + name} viewBox="0 0 24 24" {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}>
+  <svg key={name} class={'icon ' + name} viewBox="0 0 24 24" {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}>
     {shapes[name]}
   </svg>
 )
