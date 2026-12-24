@@ -882,37 +882,43 @@ button.only-icon.send {
   object-fit: cover;
 }
 
-/* An approval is a bag with its yellow tie. */
+/* An approval or a question, in the place of the dock. */
 .prompt {
-  padding: 1rem;
-  border-top: 0.5rem solid var(--wait);
-  border-radius: 1.5rem 1.5rem 0 0;
+  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  border-top: 2px solid var(--wait);
   background: var(--card);
 }
 
-.prompt fieldset {
-  display: grid;
-  gap: 0.75rem;
+.prompt fieldset > :not(.call, .answers) {
+  margin: 0.75rem 1.25rem;
 }
 
 .prompt h2 {
   overflow-wrap: anywhere;
-  font-size: 1.25rem;
+  font-size: 1.0625rem;
 }
 
 .prompt .call {
   display: grid;
   gap: 0.5rem;
-  max-height: calc(var(--height, 100dvh) * 0.35);
-  padding: 0.75rem 1rem;
+  max-height: calc(var(--height, 100dvh) * 0.3);
+  padding: 0.75rem 1.25rem;
   overflow-y: auto;
-  border-radius: 1rem;
   overflow-wrap: anywhere;
   background: var(--bg);
 }
 
+.prompt .call:focus-visible {
+  outline-offset: -2px;
+}
+
+.prompt dl {
+  display: grid;
+  gap: 0.25rem;
+}
+
 .prompt dt {
-  font-size: 0.9375rem;
+  font-size: 0.8125rem;
   color: var(--soft);
 }
 
@@ -924,8 +930,79 @@ button.only-icon.send {
   display: none;
 }
 
-.prompt button.soft {
-  background: var(--bg);
+.prompt input,
+.prompt textarea {
+  margin-top: 0.375rem;
+}
+
+.more {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.answers button {
+  display: flex;
+  gap: 0.875rem;
+  align-items: center;
+  width: 100%;
+  min-height: 2.875rem;
+  padding: 0 1.25rem;
+  border-radius: 0;
+  font-weight: 400;
+  color: var(--text);
+  background: none;
+}
+
+.answers button + button {
+  border-top: 1px solid var(--up);
+}
+
+.answers .allow {
+  font-weight: 600;
+  color: var(--acc);
+}
+
+.answers button.stop {
+  color: var(--stop);
+}
+
+@media (min-width: 1000px) {
+  .answers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.75rem 1.25rem 0;
+  }
+
+  .answers button {
+    gap: 0.5rem;
+    order: 1;
+    width: auto;
+    min-height: 2.75rem;
+    padding: 0 0.75rem;
+    border-radius: 0.625rem;
+  }
+
+  .answers button + button {
+    border-top: 0;
+  }
+
+  .answers .allow {
+    order: 0;
+    padding: 0 1.25rem;
+    color: var(--bg);
+    background: var(--acc);
+  }
+
+  .answers .deny {
+    order: 0;
+    padding: 0 1.25rem;
+    background: var(--up);
+  }
+
+  .answers button.stop {
+    margin-left: auto;
+  }
 }
 
 .tabs {
@@ -935,13 +1012,19 @@ button.only-icon.send {
 }
 
 .tabs button {
+  display: flex;
   flex: none;
+  gap: 0.375rem;
+  align-items: center;
+  font-size: 0.875rem;
+  font-weight: 500;
   color: var(--text);
-  background: var(--bg);
+  background: var(--up);
 }
 
-.tabs button.given {
-  text-decoration: underline;
+.tabs .icon {
+  width: 1.0625rem;
+  height: 1.0625rem;
 }
 
 .tabs button[aria-selected='true'] {
@@ -1032,11 +1115,6 @@ dialog::backdrop {
 .sample i:nth-child(3) {
   width: 40%;
   background: var(--acc);
-}
-
-.more {
-  font-size: 0.9375rem;
-  font-weight: 600;
 }
 
 .sheet h2 {
