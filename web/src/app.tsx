@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'preact/hooks'
+import { useCallback, useEffect, useState } from 'preact/hooks'
 import { ChatScreen } from './chat'
+import { Login } from './login'
 import { NewSession } from './new'
 import { Sessions } from './sessions'
 
@@ -19,6 +20,7 @@ export function route(hash: string): Route {
 export function App() {
   const [at, setAt] = useState(() => route(location.hash))
   const [visit, setVisit] = useState(0) // a new number loads everything again
+  const [login, setLogin] = useState(false)
   useEffect(() => {
     const go = () => setAt(route(location.hash))
     window.addEventListener('hashchange', go)
@@ -38,7 +40,14 @@ export function App() {
     return () => v.removeEventListener('resize', fit)
   }, [])
 
-  const loggedOut = () => setVisit((n) => n + 1)
+  const loggedOut = useCallback(() => setLogin(true), [])
+  if (login) {
+    const done = () => {
+      setVisit((n) => n + 1)
+      setLogin(false)
+    }
+    return <Login done={done} />
+  }
   switch (at.name) {
     case 'sessions':
       return <Sessions key={visit} loggedOut={loggedOut} />

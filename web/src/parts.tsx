@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'preact/hooks'
 import type { ApiError, Mode, Model } from './api'
 import { Icon } from './icons'
-import { Login } from './login'
 
 export const Offline = () => (
   <p class="no-connection" role="status">
@@ -27,7 +26,11 @@ export function Loading() {
 }
 
 export function Failed({ error, loggedOut }: { error: ApiError; loggedOut(): void }) {
-  if (error.status === 401) return <Login done={loggedOut} />
+  const login = error.status === 401
+  useEffect(() => {
+    if (login) loggedOut()
+  }, [login])
+  if (login) return null
   return (
     <main class="page">
       <p class="error" role="alert">
