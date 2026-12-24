@@ -1,18 +1,7 @@
-/* Colours of a Japanese city's rubbish bags: thin plastic, blue print, yellow tie. */
 :root {
-  color-scheme: light dark;
-  --ground: light-dark(#dfe8e6, #101a3c);
-  --plastic: light-dark(#f3f8f6, #1c2959);
-  --print: light-dark(#182a6e, #e4eaff);
-  --print-soft: light-dark(#4d5b8c, #a9b5e2);
-  --action: light-dark(#2546c4, #9db0ff);
-  --on-action: light-dark(#ffffff, #101a3c);
-  --tie: #f6c90e;
-  --stop: light-dark(#b8261b, #ff9d92);
-
-  font: 400 1.0625rem/1.5 'M PLUS Rounded 1c', system-ui, sans-serif;
-  color: var(--print);
-  background: var(--ground);
+  font: 400 1rem/1.45 'Hanken Grotesk', system-ui, sans-serif;
+  color: var(--text);
+  background: var(--bg);
   -webkit-text-size-adjust: 100%;
 }
 
@@ -28,7 +17,7 @@ body {
 h1,
 h2 {
   line-height: 1.2;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 code {
@@ -42,9 +31,9 @@ button,
   border: 0;
   border-radius: 1rem;
   font: inherit;
-  font-weight: 700;
-  color: var(--on-action);
-  background: var(--action);
+  font-weight: 600;
+  color: var(--bg);
+  background: var(--acc);
   cursor: pointer;
 }
 
@@ -55,7 +44,7 @@ a.button {
 }
 
 a {
-  color: var(--action);
+  color: var(--acc);
 }
 
 button:disabled {
@@ -64,26 +53,26 @@ button:disabled {
 
 button.quiet {
   padding: 0 0.5rem;
-  color: var(--action);
+  color: var(--acc);
   background: none;
 }
 
 :focus-visible {
-  outline: 3px solid var(--action);
+  outline: 3px solid var(--acc);
   outline-offset: 3px;
 }
 
 .error {
   color: var(--stop);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .offline {
   margin: 0;
   padding: 0.5rem 1.25rem;
-  color: #182a6e;
-  background: var(--tie);
-  font-weight: 700;
+  color: var(--bg);
+  background: var(--wait);
+  font-weight: 600;
 }
 
 /* Login: the form is the bag. */
@@ -100,7 +89,7 @@ button.quiet {
   width: min(100%, 23rem);
   padding: 2.5rem 2rem 2rem;
   border-radius: 7rem 7rem 2.5rem 2.5rem / 5rem 5rem 2.5rem 2.5rem;
-  background: var(--plastic);
+  background: var(--card);
 }
 
 .knot {
@@ -109,11 +98,11 @@ button.quiet {
   left: 50%;
   width: 9rem;
   translate: -50%;
-  fill: var(--plastic);
+  fill: var(--card);
 }
 
 .knot .tie {
-  stroke: var(--tie);
+  stroke: var(--wait);
   stroke-width: 9;
   stroke-linecap: round;
 }
@@ -127,23 +116,23 @@ button.quiet {
   text-wrap: balance;
   margin-bottom: 1.75rem;
   text-align: center;
-  color: var(--print-soft);
+  color: var(--soft);
 }
 
 .bag label {
   margin-bottom: 0.25rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .bag input {
   width: 100%;
   height: 3rem;
   padding: 0 1rem;
-  border: 2px solid var(--print-soft);
+  border: 2px solid var(--soft);
   border-radius: 1rem;
   font: inherit;
   color: inherit;
-  background: var(--ground);
+  background: var(--bg);
 }
 
 .bag input[hidden] {
@@ -157,8 +146,8 @@ button.quiet {
 
 button.soft,
 a.button.soft {
-  color: var(--print);
-  background: var(--plastic);
+  color: var(--text);
+  background: var(--card);
 }
 
 button.stop {
@@ -168,7 +157,7 @@ button.stop {
 .soft-text {
   overflow-wrap: anywhere;
   font-size: 0.9375rem;
-  color: var(--print-soft);
+  color: var(--soft);
 }
 
 input:not([type='radio'], [type='checkbox']),
@@ -177,12 +166,12 @@ select {
   width: 100%;
   min-height: 3rem;
   padding: 0.625rem 1rem;
-  border: 2px solid var(--print-soft);
+  border: 2px solid var(--soft);
   border-radius: 1rem;
   font: inherit; /* below 16px iOS zooms in */
   font-weight: 400;
   color: inherit;
-  background: var(--ground);
+  background: var(--bg);
 }
 
 textarea {
@@ -192,7 +181,7 @@ textarea {
 
 label {
   display: block;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 fieldset {
@@ -217,8 +206,8 @@ pre {
 
 mark {
   border-radius: 0.25rem;
-  color: #182a6e;
-  background: var(--tie);
+  color: var(--bg);
+  background: var(--wait);
 }
 
 /* Yellow is only for what waits for the user. */
@@ -228,14 +217,14 @@ mark {
   justify-content: space-between;
   gap: 1rem;
   padding: 0.5rem 1.25rem;
-  font-weight: 700;
-  color: #182a6e;
-  background: var(--tie);
+  font-weight: 600;
+  color: var(--bg);
+  background: var(--wait);
 }
 
 .tie button {
-  color: #ffffff;
-  background: #182a6e;
+  color: var(--wait);
+  background: var(--bg);
 }
 
 .row {
@@ -270,17 +259,17 @@ mark {
   width: 1.25rem;
   height: 1.25rem;
   margin: 0.125rem 0 0;
-  accent-color: var(--action);
+  accent-color: var(--acc);
 }
 
 .option small {
   display: block;
-  color: var(--print-soft);
+  color: var(--soft);
 }
 
 legend {
   padding: 0;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* Sessions and the form for a new one. */
@@ -328,34 +317,34 @@ legend {
   border-radius: 1rem;
   color: inherit;
   text-decoration: none;
-  background: var(--plastic);
+  background: var(--card);
 }
 
 .list .title {
   grid-column: 1 / -1;
   overflow: hidden;
-  font-weight: 700;
+  font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .mark {
   font-size: 0.9375rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .mark.waits {
   padding: 0 0.625rem;
   border-radius: 1rem;
-  color: #182a6e;
-  background: var(--tie);
+  color: var(--bg);
+  background: var(--wait);
 }
 
 .back {
   display: inline-flex;
   align-items: center;
   min-height: 3rem;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -422,11 +411,11 @@ legend {
   border-radius: 1.25rem 1.25rem 0.25rem 1.25rem;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-  background: var(--plastic);
+  background: var(--card);
 }
 
 .user.pending {
-  border: 2px dashed var(--print-soft);
+  border: 2px dashed var(--soft);
   background: none;
 }
 
@@ -440,7 +429,7 @@ legend {
 }
 
 .markdown .heading {
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .markdown :is(ul, ol) {
@@ -450,12 +439,12 @@ legend {
 .markdown pre {
   padding: 0.75rem 1rem;
   border-radius: 0.75rem;
-  background: var(--plastic);
+  background: var(--card);
 }
 
 .markdown blockquote {
   padding-left: 0.875rem;
-  border-left: 3px solid var(--print-soft);
+  border-left: 3px solid var(--soft);
 }
 
 .markdown .wide {
@@ -475,7 +464,7 @@ summary {
 }
 
 .thinking {
-  color: var(--print-soft);
+  color: var(--soft);
 }
 
 .thinking p {
@@ -496,7 +485,7 @@ summary {
 
 .tool .line {
   font: 0.875rem ui-monospace, monospace;
-  color: var(--print-soft);
+  color: var(--soft);
 }
 
 .tool pre {
@@ -505,7 +494,7 @@ summary {
   padding: 0.75rem 1rem;
   overflow-y: auto;
   border-radius: 0.75rem;
-  background: var(--plastic);
+  background: var(--card);
 }
 
 .state {
@@ -513,13 +502,13 @@ summary {
   width: 0.75rem;
   height: 0.75rem;
   margin-right: 0.375rem;
-  border: 2px solid var(--print-soft);
+  border: 2px solid var(--soft);
   border-radius: 50%;
 }
 
 .state.done {
-  border-color: var(--action);
-  background: var(--action);
+  border-color: var(--acc);
+  background: var(--acc);
 }
 
 .state.failed {
@@ -529,14 +518,14 @@ summary {
 }
 
 .state.running {
-  border-color: var(--action);
+  border-color: var(--acc);
   border-right-color: transparent;
   animation: turn 1s linear infinite;
 }
 
 .doing {
-  font-weight: 700;
-  color: var(--print-soft);
+  font-weight: 600;
+  color: var(--soft);
 }
 
 @keyframes turn {
@@ -597,7 +586,7 @@ summary {
   overflow-y: auto;
   border-radius: 1rem;
   list-style: none;
-  background: var(--plastic);
+  background: var(--card);
 }
 
 .found button {
@@ -634,21 +623,21 @@ summary {
   padding: 0 1rem;
   font-size: 0.9375rem;
   font-weight: 400;
-  color: var(--print-soft);
+  color: var(--soft);
   background: none;
 }
 
 .danger {
-  font-weight: 700;
+  font-weight: 600;
   color: var(--stop);
 }
 
 /* An approval is a bag with its yellow tie. */
 .sheet {
   padding: 1rem;
-  border-top: 0.5rem solid var(--tie);
+  border-top: 0.5rem solid var(--wait);
   border-radius: 1.5rem 1.5rem 0 0;
-  background: var(--plastic);
+  background: var(--card);
 }
 
 .sheet fieldset {
@@ -669,12 +658,12 @@ summary {
   overflow-y: auto;
   border-radius: 1rem;
   overflow-wrap: anywhere;
-  background: var(--ground);
+  background: var(--bg);
 }
 
 .sheet dt {
   font-size: 0.9375rem;
-  color: var(--print-soft);
+  color: var(--soft);
 }
 
 .sheet dd {
@@ -686,7 +675,7 @@ summary {
 }
 
 .sheet button.soft {
-  background: var(--ground);
+  background: var(--bg);
 }
 
 .tabs {
@@ -697,8 +686,8 @@ summary {
 
 .tabs button {
   flex: none;
-  color: var(--print);
-  background: var(--ground);
+  color: var(--text);
+  background: var(--bg);
 }
 
 .tabs button.given {
@@ -706,8 +695,8 @@ summary {
 }
 
 .tabs button[aria-selected='true'] {
-  color: var(--on-action);
-  background: var(--action);
+  color: var(--bg);
+  background: var(--acc);
 }
 
 dialog {
@@ -719,11 +708,11 @@ dialog {
   border: 0;
   border-radius: 1.5rem 1.5rem 0 0;
   color: inherit;
-  background: var(--ground);
+  background: var(--bg);
 }
 
 dialog::backdrop {
-  background: rgb(16 26 60 / 0.5);
+  background: rgb(0 0 0 / 0.5);
 }
 
 .settings {
@@ -741,5 +730,5 @@ dialog::backdrop {
 
 .more {
   font-size: 0.9375rem;
-  font-weight: 700;
+  font-weight: 600;
 }
