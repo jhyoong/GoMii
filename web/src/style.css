@@ -11,7 +11,7 @@
 }
 
 body {
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
 }
 
 h1,
@@ -105,7 +105,8 @@ a {
 }
 
 button:disabled {
-  opacity: 0.6;
+  opacity: 0.5;
+  cursor: default;
 }
 
 button.quiet {
@@ -115,8 +116,8 @@ button.quiet {
 }
 
 :focus-visible {
-  outline: 3px solid var(--acc);
-  outline-offset: 3px;
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
 }
 
 .error {
@@ -124,12 +125,14 @@ button.quiet {
   font-weight: 600;
 }
 
-.offline {
-  margin: 0;
+.no-connection {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
   padding: 0.5rem 1.25rem;
-  color: var(--bg);
-  background: var(--wait);
-  font-weight: 600;
+  font-size: 0.875rem;
+  color: var(--soft);
+  background: var(--card);
 }
 
 /* Login: the form is the bag. */
@@ -204,7 +207,7 @@ button.quiet {
 button.soft,
 a.button.soft {
   color: var(--text);
-  background: var(--card);
+  background: var(--up);
 }
 
 button.stop,
@@ -222,14 +225,35 @@ input:not([type='radio'], [type='checkbox']),
 textarea,
 select {
   width: 100%;
-  min-height: 3rem;
-  padding: 0.625rem 1rem;
-  border: 2px solid var(--soft);
-  border-radius: 1rem;
+  min-height: 2.75rem;
+  padding: 0.5625rem 0.875rem;
+  border: 1px solid var(--edge);
+  border-radius: 0.625rem;
   font: inherit; /* below 16px iOS zooms in */
   font-weight: 400;
   color: inherit;
   background: var(--bg);
+}
+
+select {
+  padding-right: 2.5rem;
+  appearance: none;
+  text-overflow: ellipsis;
+}
+
+.select {
+  position: relative;
+  display: block;
+  margin-top: 0.375rem;
+}
+
+.select .icon {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  color: var(--soft);
+  pointer-events: none;
+  rotate: 90deg;
 }
 
 textarea {
@@ -268,21 +292,24 @@ mark {
   background: var(--wait);
 }
 
-/* Yellow is only for what waits for the user. */
-.tie {
+/* --wait is only for what waits for the user. */
+.waiting {
   display: flex;
+  gap: 0.75rem;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  min-height: 2.75rem;
   padding: 0.5rem 1.25rem;
-  font-weight: 600;
-  color: var(--bg);
-  background: var(--wait);
+  text-decoration: none;
+  color: var(--wait);
+  background: color-mix(in srgb, var(--wait) 13%, var(--bg));
 }
 
-.tie button {
-  color: var(--wait);
-  background: var(--bg);
+.waiting p {
+  flex: 1;
+}
+
+.waiting button {
+  background: var(--wait);
 }
 
 .row {
@@ -307,9 +334,10 @@ mark {
   display: flex;
   gap: 0.75rem;
   align-items: start;
-  min-height: 3rem;
+  min-height: 2.75rem;
   padding: 0.625rem 0;
   font-weight: 400;
+  cursor: pointer;
 }
 
 .option input {
@@ -320,8 +348,13 @@ mark {
   accent-color: var(--acc);
 }
 
+.option strong {
+  font-weight: 500;
+}
+
 .option small {
   display: block;
+  font-size: 0.8125rem;
   color: var(--soft);
 }
 
@@ -337,10 +370,6 @@ legend {
   max-width: 44rem;
   margin: 0 auto;
   padding: 1rem 1.25rem 2rem;
-}
-
-.page > .offline {
-  margin: -1rem -1.25rem 0;
 }
 
 .page > header {
@@ -375,7 +404,7 @@ legend {
 
 /* Sessions: rows from edge to edge. */
 .sessions {
-  padding-bottom: 1.5rem;
+  padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
 }
 
 .sessions > p,
@@ -474,45 +503,28 @@ legend {
   font-size: 0.8125rem;
 }
 
-.back {
-  display: inline-flex;
-  align-items: center;
-  min-height: 3rem;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.back::before {
-  width: 0.625rem;
-  height: 0.625rem;
-  margin-right: 0.375rem;
-  border: solid currentColor;
-  border-width: 0 0 3px 3px;
-  content: '';
-  rotate: 45deg;
-}
-
 /* Chat: the messages scroll, the rest stays. */
 .chat {
   display: flex;
   flex-direction: column;
-  height: calc(var(--height, 100dvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  height: calc(var(--height, 100dvh) - env(safe-area-inset-top));
   max-width: 50rem;
   margin: 0 auto;
 }
 
-.chat > header {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0 1rem;
+/* The form of a new session. */
+.form {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 1.5rem;
+  min-height: 0;
+  padding: 1.25rem;
+  overflow-y: auto;
 }
 
-.chat h1 {
-  overflow: hidden;
-  font-size: 1.0625rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.form h2 {
+  font-size: 1.25rem;
 }
 
 .timeline {
@@ -717,55 +729,142 @@ legend {
 .below > .error,
 .notice,
 .conflict {
-  padding: 0.75rem 1rem;
+  padding: 0.75rem 1.25rem;
 }
 
+.notice,
 .conflict {
   display: grid;
   gap: 0.75rem;
+  border-top: 1px solid var(--line);
+  background: var(--card);
 }
 
+/* The dock: the message, and below it all controls. */
 .composer {
-  position: relative;
-  display: grid;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
+  border-top: 1px solid var(--line);
+  padding: 0.25rem 0.5rem calc(0.25rem + env(safe-area-inset-bottom));
+  background: var(--card);
 }
 
-.page .composer {
-  padding: 0;
+.composer:focus-within {
+  border-top-color: var(--acc);
 }
 
 .composer textarea {
   max-height: 10rem;
+  padding: 0.625rem 0.75rem 0.25rem;
+  border: 0;
+  outline: none; /* the dock shows the focus */
+  background: none;
 }
 
-.composer .row > :last-child {
+.composer textarea::placeholder {
+  color: var(--soft);
+}
+
+.composer > .error {
+  padding: 0.25rem 0.75rem;
+}
+
+.tools,
+.chips {
+  display: flex;
+  align-items: center;
+}
+
+.chips {
+  flex: 1;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+button.chip {
+  min-width: 0;
+  padding: 0;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--text);
+  background: none;
+}
+
+.chip span {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+  height: 2rem;
+  max-width: 12rem;
+  padding: 0 0.625rem;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  white-space: nowrap;
+  background: var(--up);
+}
+
+.chip .icon {
+  width: 0.9375rem;
+  height: 0.9375rem;
+}
+
+.chip.yolo {
+  color: var(--stop);
+}
+
+.chip.model span {
+  display: block;
+  line-height: 2rem;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 999.98px) {
+  .chip.model {
+    display: none;
+  }
+}
+
+button.only-icon.stop {
   margin-left: auto;
+  color: var(--stop);
 }
 
-.composer .row > * {
-  flex: none;
+/* 44px to tap, 36px to see. */
+button.only-icon.send {
+  width: 3.25rem;
+  margin-left: auto;
+  border: solid transparent;
+  border-width: 0.25rem;
+  border-radius: 0.875rem;
+  color: var(--bg);
+  background: var(--acc) padding-box;
+}
+
+.stop + button.only-icon.send,
+.chips + button.only-icon.send {
+  margin-left: 0;
 }
 
 .found {
   max-height: 12rem;
-  padding: 0.25rem 1rem;
+  margin-bottom: 0.25rem;
+  padding: 0;
   overflow-y: auto;
-  border-radius: 1rem;
+  border-bottom: 1px solid var(--line);
   list-style: none;
-  background: var(--card);
 }
 
 .found button {
   width: 100%;
+  padding: 0 0.75rem;
   overflow-wrap: anywhere;
+  font-weight: 400;
   text-align: left;
+  color: var(--text);
 }
 
 .pictures {
   display: flex;
   gap: 0.5rem;
+  padding: 0.5rem 0.75rem 0;
   overflow-x: auto;
 }
 
@@ -781,23 +880,6 @@ legend {
   height: 4rem;
   border-radius: 0.75rem;
   object-fit: cover;
-}
-
-.status {
-  display: flex;
-  gap: 1rem;
-  width: 100%;
-  min-height: 2.75rem;
-  padding: 0 1rem;
-  font-size: 0.9375rem;
-  font-weight: 400;
-  color: var(--soft);
-  background: none;
-}
-
-.danger {
-  font-weight: 600;
-  color: var(--stop);
 }
 
 /* An approval is a bag with its yellow tie. */
@@ -959,4 +1041,8 @@ dialog::backdrop {
 
 .sheet h2 {
   font-size: 1.0625rem;
+}
+
+.pending .row.small {
+  margin-left: -0.5rem;
 }

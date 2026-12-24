@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { findFiles, upload, type Skill } from './api'
+import { IconButton } from './icons'
 import { exact } from './text'
 
 const DRAFT = 'gomii-draft-'
@@ -38,6 +39,21 @@ async function convert(file: File): Promise<Blob> {
   throw new Error('This browser cannot read that picture. Use a PNG, JPEG, GIF or WebP image.')
 }
 
+/** Send has one icon for all cases, so the text box says what it does. */
+export function sendWords(p: { running: boolean; child: boolean; steer: boolean; queued: boolean }): {
+  label: string
+  placeholder: string
+} {
+  const words = !p.running
+    ? p.queued
+      ? { label: 'Send all', placeholder: 'Message, or send the queue' }
+      : { label: 'Send', placeholder: 'Message' }
+    : p.steer
+      ? { label: 'Queue', placeholder: 'Queue for after this run' }
+      : { label: 'Steer', placeholder: 'Steer the run' }
+  return p.child ? { ...words, placeholder: 'Message for the subagent' } : words
+}
+
 interface Props {
   draft: string // where the text is kept
   project: string
@@ -50,7 +66,7 @@ interface Props {
   insert?: string // text to add to the box once
   inserted?(): void
   send(text: string, images: string[]): Promise<void>
-  children?: preact.ComponentChildren // more buttons
+  children?: preact.ComponentChildren // chips, and the button to stop
 }
 
 export function Composer(p: Props) {
@@ -77,7 +93,7 @@ export function Composer(p: Props) {
   useEffect(() => {
     const b = box.current!
     b.style.height = 'auto'
-    b.style.height = b.scrollHeight + 2 + 'px'
+    b.style.height = b.scrollHeight + 'px'
   }, [text])
 
   // Names for @ and /.
@@ -141,7 +157,10 @@ export function Composer(p: Props) {
     setBusy(true)
     setError('')
     try {
-      await p.send(text.trim() ? text : '', images.map((i) => i.id))
+      await p.send(
+        text.trim() ? text : '',
+        images.map((i) => i.id),
+      )
       images.forEach((i) => URL.revokeObjectURL(i.url))
       setImages([])
       change('')
@@ -202,12 +221,10 @@ export function Composer(p: Props) {
           add(files)
         }}
       />
-      <div class="row">
+      <div class="tools">
         {p.images && (
           <>
-            <button type="button" class="quiet" disabled={busy} onClick={() => picker.current!.click()}>
-              Picture
-            </button>
+            <IconButton icon="image" label="Add a picture" disabled={busy} onClick={() => picker.current!.click()} />
             <input
               ref={picker}
               type="file"
@@ -222,7 +239,7 @@ export function Composer(p: Props) {
           </>
         )}
         {p.children}
-        <button disabled={busy || empty}>{p.label}</button>
+        <IconButton icon="send" label={p.label} type="submit" class="send" disabled={busy || empty} />
       </div>
     </form>
   )

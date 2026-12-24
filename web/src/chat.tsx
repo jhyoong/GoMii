@@ -12,12 +12,12 @@ import {
   type Snapshot,
   type State,
 } from './api'
-import { Composer } from './composer'
+import { Composer, sendWords } from './composer'
 import { useConflict } from './conflict'
-import { Icon } from './icons'
+import { Icon, IconButton, Ring } from './icons'
 import { ItemView, Pending } from './items'
 import { number, useLive } from './live'
-import { Failed, Loading, ModelPicker, ModePicker, Offline } from './parts'
+import { Back, Failed, Loading, ModelPicker, modeName, ModePicker, Offline } from './parts'
 import { PromptSheet } from './prompt'
 import { Sheet } from './sheet'
 import { exact } from './text'
@@ -94,13 +94,18 @@ function Chat({ id, child, data, mine, elsewhere, settings, online }: ChatProps)
   const full = room ? Math.round((tokens(chats[id].usage) / room) * 100) : undefined
   const queue = app.queue[id] ?? []
   const childRuns =
-    running && !!child && Object.values(chats).some((c) => c.items.some((i) => i.kind === 'tool' && i.child === child && i.result === undefined))
+    running &&
+    !!child &&
+    Object.values(chats).some((c) => c.items.some((i) => i.kind === 'tool' && i.child === child && i.result === undefined))
 
   // The text of a cancelled message. The first browser that asks gets it.
   const waiting = !!app.returned[id]
   useEffect(() => {
     if (!waiting || child || elsewhere || document.visibilityState !== 'visible') return
-    takeReturned(id).then((text) => text && setReturned(text), () => {})
+    takeReturned(id).then(
+      (text) => text && setReturned(text),
+      () => {},
+    )
   }, [waiting, child, elsewhere])
 
   async function attempt(work: () => Promise<unknown>) {
@@ -117,15 +122,15 @@ function Chat({ id, child, data, mine, elsewhere, settings, online }: ChatProps)
 
   return (
     <main class="chat">
-      {!online && <Offline />}
-      <header>
-        <a class="back" href={child ? '#/s/' + encodeURIComponent(id) : '#/'}>
-          {child ? 'Main chat' : 'Sessions'}
-        </a>
+      <header class="bar">
+        {child ? <Back href={'#/s/' + encodeURIComponent(id)} label="Main chat" /> : <Back href="#/" label="Sessions" />}
         <h1>{title}</h1>
+        {!child && <IconButton icon="tune" label="Session settings" onClick={() => setOpen(true)} />}
       </header>
+      {!online && <Offline />}
       {app.prompt && !mine && (
-        <a class="tie" href={'#/s/' + encodeURIComponent(app.session!)}>
+        <a class="waiting other" href={'#/s/' + encodeURIComponent(app.session!)}>
+          <Icon name="clock" />
           Another session waits for you. Open it.
         </a>
       )}
@@ -162,7 +167,8 @@ function Chat({ id, child, data, mine, elsewhere, settings, online }: ChatProps)
         ) : child && !childRuns ? null : (
           <>
             {!mine && s.state === 'parked' && (
-              <div class="tie">
+              <div class="waiting">
+                <Icon name="clock" />
                 <p>A call waits for your answer.</p>
                 <button onClick={() => attempt(() => conflict.run(() => act(id, 'open')))}>Continue</button>
               </div>
@@ -172,8 +178,7 @@ function Chat({ id, child, data, mine, elsewhere, settings, online }: ChatProps)
               draft={child ?? id}
               project={s.project}
               skills={[...((mine && app.skills) || []), ...(child ? [] : [{ name: 'compact', description: '' }])]}
-              label={!running ? (queue.length ? 'Send all' : 'Send') : app.steers[child ?? id] ? 'Queue' : 'Steer'}
-              placeholder={child ? 'Message for the subagent' : running ? 'Message for the run' : 'Message'}
+              {...sendWords({ running, child: !!child, steer: !!app.steers[child ?? id], queued: queue.length > 0 })}
               images={!child}
               canBeEmpty={!running && queue.length > 0}
               insert={returned}
@@ -186,30 +191,32 @@ function Chat({ id, child, data, mine, elsewhere, settings, online }: ChatProps)
                 })
               }
             >
-              {running && (
-                <button type="button" class="soft stop" onClick={() => attempt(() => act(id, 'stop'))}>
-                  Stop
-                </button>
+              {!child && (
+                <div class="chips">
+                  <Chip open={() => setOpen(true)} label={'Model: ' + model} name="model">
+                    {model}
+                  </Chip>
+                  <Chip open={() => setOpen(true)} label={'Approvals: ' + modeName(mode)} name={mode}>
+                    <Icon name="shield" />
+                    {modeName(mode)}
+                  </Chip>
+                  {full !== undefined && (
+                    <Chip open={() => setOpen(true)} label={`Context ${full}% full`} name="context">
+                      <Ring full={full} />
+                      {full}%
+                    </Chip>
+                  )}
+                </div>
               )}
+              {running && <IconButton icon="stop" label="Stop" class="stop" onClick={() => attempt(() => act(id, 'stop'))} />}
             </Composer>
           </>
-        )}
-        {!child && (
-          <button class="status" onClick={() => setOpen(true)}>
-            <span>{model}</span>
-            <span class={mode === 'yolo' ? 'danger' : ''}>{mode}</span>
-            {full !== undefined && <span>{full}% full</span>}
-          </button>
         )}
       </div>
 
       {open && (
         <Sheet title="Session" close={() => setOpen(false)}>
-          <ModelPicker
-            models={project?.models ?? []}
-            value={model}
-            change={(m) => attempt(() => setSession(id, { model: m }))}
-          />
+          <ModelPicker models={project?.models ?? []} value={model} change={(m) => attempt(() => setSession(id, { model: m }))} />
           <ModePicker value={mode} yolo={!!settings?.allowYolo} change={(m) => attempt(() => setSession(id, { mode: m }))} />
           <p class="soft-text">A new model or a break of some minutes sets approvals back to Ask.</p>
           {error && <p class="error">{error}</p>}
@@ -244,6 +251,13 @@ function Chat({ id, child, data, mine, elsewhere, settings, online }: ChatProps)
     </main>
   )
 }
+
+/** Shows a setting of the session and opens them all. */
+const Chip = ({ open, label, name, children }: { open(): void; label: string; name: string; children: preact.ComponentChildren }) => (
+  <button type="button" class={'chip ' + name} aria-label={label} title={label} onClick={open}>
+    <span>{children}</span>
+  </button>
+)
 
 /** Scrolls with the text while the user is at the end. */
 function Timeline(p: { id: string; items: Item[]; live: boolean; children: preact.ComponentChildren }) {

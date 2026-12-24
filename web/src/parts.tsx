@@ -1,11 +1,19 @@
 import { useEffect, useState } from 'preact/hooks'
 import type { ApiError, Mode, Model } from './api'
+import { Icon } from './icons'
 import { Login } from './login'
 
 export const Offline = () => (
-  <p class="offline" role="status">
+  <p class="no-connection" role="status">
+    <Icon name="offline" />
     Not connected. Trying again.
   </p>
+)
+
+export const Back = ({ href, label }: { href: string; label: string }) => (
+  <a class="only-icon back" href={href} aria-label={label} title={label}>
+    <Icon name="back" />
+  </a>
 )
 
 /** Shows itself only when loading takes a while. */
@@ -36,12 +44,15 @@ export function ModelPicker({ models, value, change }: { models: Model[]; value:
   return (
     <label>
       Model
-      <select value={value} onChange={(e) => change(e.currentTarget.value)}>
-        {!models.some((m) => m.name === value) && <option value={value}>{value} (not in the settings)</option>}
-        {models.map((m) => (
-          <option key={m.name}>{m.name}</option>
-        ))}
-      </select>
+      <span class="select">
+        <select value={value} onChange={(e) => change(e.currentTarget.value)}>
+          {!models.some((m) => m.name === value) && <option value={value}>{value} (not in the settings)</option>}
+          {models.map((m) => (
+            <option key={m.name}>{m.name}</option>
+          ))}
+        </select>
+        <Icon name="chevron" />
+      </span>
     </label>
   )
 }
@@ -51,6 +62,8 @@ const MODES: { mode: Mode; name: string; what: string }[] = [
   { mode: 'auto', name: 'Auto', what: 'A model approves safe calls. You approve the rest.' },
   { mode: 'yolo', name: 'Yolo', what: 'Nearly everything runs without asking.' },
 ]
+
+export const modeName = (mode: Mode) => MODES.find((m) => m.mode === mode)?.name ?? mode
 
 export function ModePicker({ value, yolo, change }: { value: Mode; yolo: boolean; change(mode: Mode): void }) {
   return (
