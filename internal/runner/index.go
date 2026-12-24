@@ -15,6 +15,8 @@ type Index struct {
 	gohome   gohome.Program
 	projects map[string]string // real path to the path in the config
 
+	listing sync.Mutex // held while gohome lists, so for a second or so. Lock it before mu
+
 	mu     sync.Mutex
 	read   time.Time
 	list   []Listed
@@ -46,19 +48,22 @@ func realPath(p string) string {
 
 // List returns the sessions of the allowed projects, newest first.
 func (x *Index) List(ctx context.Context) ([]Listed, error) {
+	x.listing.Lock()
+	defer x.listing.Unlock()
 	x.mu.Lock()
-	defer x.mu.Unlock()
-	return x.refresh(ctx)
-}
-
-func (x *Index) refresh(ctx context.Context) ([]Listed, error) {
-	if time.Since(x.read) < listTime {
-		return x.list, nil
+	old, read := x.list, x.read
+	x.mu.Unlock()
+	if time.Since(read) < listTime {
+		return old, nil
 	}
+	start := time.Now()
 	all, err := x.gohome.List(ctx)
 	if err != nil {
 		return nil, err
 	}
+
+	x.mu.Lock()
+	defer x.mu.Unlock()
 	list := []Listed{}
 	for _, l := range all {
 		real, ok := x.real[l.CWD]
@@ -71,23 +76,31 @@ func (x *Index) refresh(ctx context.Context) ([]Listed, error) {
 			x.folder[l.ID] = l.CWD
 		}
 	}
-	x.list, x.read = list, time.Now()
+	x.list = list
+	if x.read == read { // else it changed while gohome was listing
+		x.read = start
+	}
 	return list, nil
 }
 
 // Folder returns the project folder of a session. ok is false when there is no
 // such session in an allowed project.
 func (x *Index) Folder(ctx context.Context, id string) (folder string, ok bool, err error) {
-	x.mu.Lock()
-	defer x.mu.Unlock()
-	if folder, ok = x.folder[id]; ok {
+	if folder, ok = x.known(id); ok {
 		return folder, true, nil
 	}
-	if _, err := x.refresh(ctx); err != nil {
+	if _, err := x.List(ctx); err != nil {
 		return "", false, err
 	}
-	folder, ok = x.folder[id]
+	folder, ok = x.known(id)
 	return folder, ok, nil
+}
+
+func (x *Index) known(id string) (folder string, ok bool) {
+	x.mu.Lock()
+	defer x.mu.Unlock()
+	folder, ok = x.folder[id]
+	return folder, ok
 }
 
 // Add tells the index about a new session.
@@ -95,13 +108,6 @@ func (x *Index) Add(id, folder string) {
 	x.mu.Lock()
 	defer x.mu.Unlock()
 	x.folder[id] = folder
-	x.read = time.Time{}
-}
-
-// Stale makes the next List ask gohome again.
-func (x *Index) Stale() {
-	x.mu.Lock()
-	defer x.mu.Unlock()
 	x.read = time.Time{}
 }
 

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- launchd agent. Put your user name in the two paths, then install:
+<!-- launchd agent. Put your user name in the three places with YOU, then install:
        cp deploy/gomii.plist ~/Library/LaunchAgents/
        launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/gomii.plist -->
 <plist version="1.0">
@@ -11,6 +11,13 @@
   <array>
     <string>/Users/YOU/.local/bin/gomii</string>
   </array>
+  <!-- The agent runs its commands with this PATH. Add the folders of your tools,
+       and of gohome if config.json has no full path. -->
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>PATH</key>
+    <string>/Users/YOU/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
   <key>RunAtLoad</key>
   <true/>
   <key>KeepAlive</key>

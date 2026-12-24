@@ -80,6 +80,8 @@ Rules:
 - **Yolo does not stick.** A new process starts in `ask` unless the user picks a mode again.
 - **GoMii restarts.** gohome finishes the run by itself, or parks. GoMii then finds it with `--list-sessions` (`live`, `lockMode: background`), shows it read-only by reading `--show-session` every 2 seconds, and offers Stop. When it ends, the session opens as usual.
 - **Start failures.** Show gohome's stderr text. Refuse a `protocol` other than 1 with a clear message.
+- **Empty sessions.** gohome removes a session without messages when it exits. After a cancelled first message GoMii therefore keeps the process and does not change the model.
+- **Long tool results** go to the browser without their middle part. The model still gets all of them.
 - **Child environment.** Start gohome in its own session (`setsid`), without any `GOMII_*` variable. The agent's shell inherits that environment.
 
 After each restart of a gohome process, the model has to read a file again before it can edit it. This is normal.
@@ -94,6 +96,7 @@ iOS stops web apps in the background, so a phone reconnects all the time. This h
 - **First load:** the browser gets the snapshot, the number of its last event, and the open prompt. Then it opens the event stream from that number.
 - **Reconnect:** the browser sends `Last-Event-ID` and gets what it missed. If that is no longer in memory, it gets `reset` and loads the snapshot again.
 - The web app reconnects as soon as it is visible again.
+- Events after the newest snapshot are never dropped, whatever their size. Without them the snapshot would be useless.
 - A POST carries an ID made by the browser. A repeat with the same ID does nothing, so a retry on bad Wi-Fi never sends a message twice.
 
 After a compaction, a reload shows only the summary and what follows, as `/resume` does in the TUI.
@@ -114,10 +117,12 @@ All paths need a login except `/api/login` and the static files.
 | `POST /api/sessions/{id}/messages` | Send, steer or queue. The answer says which one happened |
 | `POST /api/sessions/{id}/open` | Continue a parked session |
 | `POST /api/sessions/{id}/stop` | |
+| `POST /api/sessions/{id}/park` | Put a session that waits for an answer aside |
+| `POST /api/sessions/{id}/returned` | Take the text of a cancelled message for the input box. Only the first browser gets it |
 | `POST /api/sessions/{id}/compact` | |
 | `PATCH /api/sessions/{id}` | Change model or mode |
 | `POST /api/prompts/{id}` | Answer an approval or question. 409 if it was already answered |
-| `PUT /api/queue` | Edit or clear the queue |
+| `PUT /api/queue` | Edit or clear the queue. A message that was sent in the meantime does not come back |
 | `GET /api/events` | Event stream |
 | `POST /api/images` | Upload. Returns an ID to use in a message |
 | `GET /api/sessions/{id}/images/{name}` | An image of the session |
@@ -136,7 +141,7 @@ GoMii gives shell access to your machine. Treat it that way.
 - **Projects:** only folders in the config can be opened.
 - **HTTPS:** without it GoMii refuses to take a sudo password. Plain HTTP is for development.
 - **Sudo password:** goes straight to gohome. It is never logged, stored or put in an event.
-- **Text from the model is untrusted.** Clean the HTML made from Markdown, and allow images only from GoMii itself (`Content-Security-Policy`). A remote image link could carry data out.
+- **Text from the model is untrusted.** Markdown becomes elements, never HTML text, so HTML from the model shows as text. Allow images only from GoMii itself (`Content-Security-Policy`). A remote image link could carry data out.
 - **Approvals show exactly what will run.** Show control and text-direction characters as visible text, as the TUI does. The buttons do nothing for the first half second, so a tap meant for something else cannot approve a call.
 
 ### Getting HTTPS at home
@@ -198,18 +203,17 @@ Each phase ends with something you can use or check.
 
 | # | Build | Done when |
 |---|---|---|
-| 0 | Server, config, password, HTTPS, empty web app | You can log in from the phone over HTTPS |
-| 1 | `internal/gohome` and `internal/runner` | Tests with a real gohome and a fake model pass: all input lines, a killed GoMii, parked sessions, reconnect with no missing or double events |
-| 2 | API and web app: sessions, chat, stop, steer, queue, approvals, questions | You finish a real task from the phone, including approvals, with the screen locked in between |
-| 3 | Model and mode, compaction, subagent views, images, `@` files, delete | Everything under "In version 1" works |
-| 4 | Home Screen install, icons, service files for Linux and macOS | It survives a reboot and a GoMii restart during a run |
+| 0, done | Server, config, password, HTTPS, empty web app | You can log in from the phone over HTTPS |
+| 1, done | `internal/gohome` and `internal/runner` | Tests with a real gohome and a fake model pass: all input lines, a killed GoMii, parked sessions, reconnect with no missing or double events |
+| 2, done in an emulated phone | API and web app: sessions, chat, stop, steer, queue, approvals, questions | You finish a real task from the phone, including approvals, with the screen locked in between |
+| 3, done | Model and mode, compaction, subagent views, images, `@` files, delete | Everything under "In version 1" works |
+| 4, not tried on a phone | Home Screen install, icons, service files for Linux and macOS | It survives a reboot and a GoMii restart during a run |
 | 5 | Notifications for "needs approval" and "run ended" | They arrive on a locked phone |
-
-Phase 0 can start now. Phase 1 needs Tasks 2 to 5 of the gohome plan.
 
 ## Not checked yet
 
 - iOS notifications with a certificate from your own CA. They need the Home Screen app, HTTPS, and internet access from the GoMii machine to Apple.
-- How the web app behaves on a real iPhone when it comes back from the background.
-- Photos from an iPhone in HEIC format. gohome takes PNG, JPEG, GIF and WebP, so the web app may have to convert them.
-- `KillMode=process` and `AbandonProcessGroup` with a run that is still active.
+- How the web app behaves on a real iPhone when it comes back from the background. It was tried in WebKit with an iPhone profile only.
+- Photos from an iPhone in HEIC format. gohome takes PNG, JPEG, GIF and WebP. The web app asks for these types and converts others if the browser can read them.
+- A sudo call with a real password.
+- `KillMode=process` with systemd, and a reboot. A restart by launchd with `AbandonProcessGroup` was tried: the run goes on.

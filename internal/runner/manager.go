@@ -38,6 +38,7 @@ const (
 	CodeRunning   = "running"    // this session is running
 	CodeAnswered  = "answered"   // the prompt is not open any more
 	CodeModelGone = "model_gone" // the settings do not have the session's model
+	CodeEmpty     = "empty"      // the session has no messages, so it ends with its process
 	CodeBroad     = gohome.CodeBroad
 )
 
@@ -436,13 +437,17 @@ func (m *Manager) startIdle(a *active) {
 		m.op.Lock()
 		defer m.op.Unlock()
 		m.mu.Lock()
-		stale := m.active != a || a.running || a.settling
+		stale := m.active != a || a.running || a.settling || a.empty()
 		m.mu.Unlock()
 		if !stale {
 			m.close(a)
 		}
 	})
 }
+
+// empty: gohome removes a session without messages when it exits. The caller
+// holds mu.
+func (a *active) empty() bool { return !a.running && len(a.snapshot.Messages) == 0 }
 
 // waitSettled returns the active process, or nil, when it is not between two states.
 func (m *Manager) waitSettled() *active {
@@ -815,6 +820,12 @@ func (m *Manager) SetModel(id, model string) error {
 	if a := m.waitSettled(); a != nil && a.id == id && a.Ready.Model != model {
 		if m.busy(a) != nil {
 			return &Refused{CodeRunning, "Change the model after the run."}
+		}
+		m.mu.Lock()
+		empty := a.empty()
+		m.mu.Unlock()
+		if empty {
+			return &Refused{CodeEmpty, "This session has no messages yet. Start a new session to use another model."}
 		}
 		if err := m.close(a); err != nil {
 			return err

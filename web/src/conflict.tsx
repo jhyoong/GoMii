@@ -21,7 +21,10 @@ export function useConflict() {
     } catch (e) {
       if (e instanceof ApiError && (e.code === 'busy' || e.code === 'busy_asks')) {
         const { session } = await getState()
-        if (session) setConflict({ asks: e.code === 'busy_asks', other: session })
+        if (session) {
+          setConflict({ asks: e.code === 'busy_asks', other: session })
+          throw new Error('') // the panel says it
+        }
       }
       throw e
     }

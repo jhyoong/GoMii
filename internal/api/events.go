@@ -25,7 +25,7 @@ func (s *server) events(w http.ResponseWriter, r *http.Request) {
 		_, err := fmt.Fprintf(w, format, args...)
 		return err == nil && out.Flush() == nil
 	}
-	if !send(": hello\n\n") {
+	if !send("retry: 1000\n\n") { // browsers wait longer by themselves
 		return
 	}
 	beat := time.NewTicker(heartbeat)

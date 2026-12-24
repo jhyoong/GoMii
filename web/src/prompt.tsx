@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks'
+import { useEffect, useRef, useState } from 'preact/hooks'
 import { answerPrompt, ApiError, type Answer, type ApprovalRequest, type Prompt, type QuestionRequest } from './api'
 import { Exact } from './text'
 
@@ -45,6 +45,25 @@ export function PromptSheet({ prompt, subagent, https }: { prompt: Prompt; subag
         </p>
       </fieldset>
     </section>
+  )
+}
+
+/** Says when there is more to read: phones show no scroll bar. */
+function Call({ children }: { children: preact.ComponentChildren }) {
+  const box = useRef<HTMLDivElement>(null)
+  const [more, setMore] = useState(false)
+  const look = () => {
+    const b = box.current!
+    setMore(b.scrollHeight - b.scrollTop - b.clientHeight > 8)
+  }
+  useEffect(look)
+  return (
+    <>
+      <div class="call" tabIndex={0} ref={box} onScroll={look}>
+        {children}
+      </div>
+      {more && <p class="more">There is more. Scroll to read all of it.</p>}
+    </>
   )
 }
 
@@ -102,7 +121,7 @@ function Approval({ r, subagent, https, broad, answer }: ApprovalProps) {
         <Exact text={r.tool} />
         {'?'}
       </h2>
-      <div class="call" tabIndex={0}>
+      <Call>
         <Input r={r} />
         {r.dir && (
           <p>
@@ -119,7 +138,7 @@ function Approval({ r, subagent, https, broad, answer }: ApprovalProps) {
             Auto mode could not check this: <Exact text={r.auto_error} />
           </p>
         )}
-      </div>
+      </Call>
 
       {r.needs_sudo_password &&
         (https ? (
@@ -229,7 +248,7 @@ function Questions({ r, subagent, answer }: { r: QuestionRequest; subagent: bool
           ))}
         </div>
       )}
-      <div class="call" tabIndex={0}>
+      <Call>
         <p>
           <Exact text={q.question} />
         </p>
@@ -264,7 +283,7 @@ function Questions({ r, subagent, answer }: { r: QuestionRequest; subagent: bool
             }}
           />
         </label>
-      </div>
+      </Call>
       <div class="row">
         <button type="button" class="quiet stop" onClick={() => answer({ decision: 'deny_stop' })}>
           Stop the run

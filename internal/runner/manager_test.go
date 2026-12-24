@@ -641,3 +641,46 @@ func TestReadersMissNothing(t *testing.T) {
 	}
 	_ = begin
 }
+
+// gohome removes a session without messages when it exits. The user still looks
+// at it, with the cancelled message in the input box.
+func TestAnEmptySessionStaysOpen(t *testing.T) {
+	f := setup(t)
+	f.idle = 30 * time.Millisecond
+	id := f.start("wrong")
+	f.Model.Begin(t, "some")
+	f.must(f.Stop(f.Project, id))
+	f.process("idle")
+	f.refused(f.SetModel(id, "other"), CodeEmpty)
+	time.Sleep(100 * time.Millisecond)
+	f.idle = time.Hour
+	f.send(id, "right", "sent")
+	f.Model.Say(t, "ok")
+	f.process("idle")
+	if got := texts(f.view(id).Messages); got != "user:right|assistant:ok" {
+		t.Error(got)
+	}
+}
+
+func TestAKnownFolderDoesNotWaitForAList(t *testing.T) {
+	slow := filepath.Join(t.TempDir(), "gohome")
+	f := func(script string) {
+		if err := os.WriteFile(slow, []byte("#!/bin/sh\n"+script), 0o700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	f("sleep 1\n")
+	x := NewIndex(gohome.Program{Path: slow}, nil)
+	x.Add("a", "/project")
+	done := make(chan struct{})
+	go func() { x.List(t.Context()); close(done) }()
+	time.Sleep(100 * time.Millisecond)
+	start := time.Now()
+	if folder, ok, err := x.Folder(t.Context(), "a"); !ok || err != nil || folder != "/project" {
+		t.Error(folder, ok, err)
+	}
+	if d := time.Since(start); d > 300*time.Millisecond {
+		t.Errorf("waited %s", d)
+	}
+	<-done
+}

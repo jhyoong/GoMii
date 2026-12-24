@@ -738,3 +738,8 @@ dialog::backdrop {
     border-radius: 1.5rem;
   }
 }
+
+.more {
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
