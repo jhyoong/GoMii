@@ -1,5 +1,5 @@
 export interface Handlers {
-  event(data: unknown): void
+  event(data: unknown, id: string): void
   online(yes: boolean): void
   /** The missed events are gone, or the server refused: load the state again. */
   reload(): void
@@ -44,7 +44,7 @@ export function follow(after: string, h: Handlers): Stream {
     on('message', (e) => {
       alive()
       last = e.lastEventId
-      h.event(JSON.parse(e.data))
+      h.event(JSON.parse(e.data), e.lastEventId)
     })
     on('reset', () => {
       close()

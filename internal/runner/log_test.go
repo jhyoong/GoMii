@@ -79,3 +79,18 @@ func TestUnknownIDs(t *testing.T) {
 		}
 	}
 }
+
+func TestEventsAfterASnapshotAreKept(t *testing.T) {
+	l := NewLog(20) // room for two events
+	add(l, 3)
+	snapshot := l.Mark()
+	add(l, 9)
+	if events, _, ok := l.Since(snapshot); !ok || len(events) != 9 {
+		t.Errorf("ok %v, %d events", ok, len(events))
+	}
+	l.Unmark()
+	add(l, 1)
+	if _, _, ok := l.Since(snapshot); ok {
+		t.Error("the events are still kept")
+	}
+}

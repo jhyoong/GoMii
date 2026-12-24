@@ -7,6 +7,9 @@ Description=GoMii, gohome sessions in the browser
 
 [Service]
 ExecStart=%h/.local/bin/gomii
+# The agent runs its commands with this PATH. Add the folders of your tools, and
+# of gohome if config.json has no full path.
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
 Restart=on-failure
 RestartSec=5
 # Stop only GoMii itself: a gohome run goes on without it.

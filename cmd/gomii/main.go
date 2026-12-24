@@ -23,6 +23,7 @@ import (
 	"github.com/jhyoong/GoMii/internal/api"
 	"github.com/jhyoong/GoMii/internal/auth"
 	"github.com/jhyoong/GoMii/internal/config"
+	"github.com/jhyoong/GoMii/internal/gohome"
 	"github.com/jhyoong/GoMii/internal/runner"
 	"github.com/jhyoong/GoMii/web"
 )
@@ -107,11 +108,19 @@ func serve(ctx context.Context, dir string, store *auth.Store) error {
 		return errors.New("no password is set: run `gomii passwd` first")
 	}
 
+	program := gohome.Program{Path: cfg.Gohome}
+	events := runner.NewLog(eventLogBytes)
+	manager := runner.NewManager(program, events, time.Duration(cfg.IdleCloseMinutes)*time.Minute)
+	defer manager.Close()
+
 	ctx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	srv := &http.Server{
-		Addr:              cfg.Listen,
-		Handler:           api.New(cfg, store, runner.NewLog(eventLogBytes), web.Dist()),
+		Addr: cfg.Listen,
+		Handler: api.New(api.Options{
+			Config: cfg, Auth: store, Gohome: program, Runner: manager, Events: events,
+			Index: runner.NewIndex(program, cfg.Projects), Uploads: filepath.Join(dir, "uploads"), Web: web.Dist(),
+		}),
 		ReadHeaderTimeout: 10 * time.Second,
 		IdleTimeout:       2 * time.Minute,
 		// Event streams never end by themselves. This ends them at shutdown.

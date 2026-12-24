@@ -22,7 +22,6 @@
 }
 
 body {
-  min-height: 100dvh;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
@@ -36,7 +35,8 @@ code {
   font: 0.9em ui-monospace, monospace;
 }
 
-button {
+button,
+.button {
   min-height: 3rem;
   padding: 0 1.25rem;
   border: 0;
@@ -46,6 +46,16 @@ button {
   color: var(--on-action);
   background: var(--action);
   cursor: pointer;
+}
+
+a.button {
+  display: inline-grid;
+  place-items: center;
+  text-decoration: none;
+}
+
+a {
+  color: var(--action);
 }
 
 button:disabled {
@@ -69,6 +79,7 @@ button.quiet {
 }
 
 .offline {
+  margin: 0;
   padding: 0.5rem 1.25rem;
   color: #182a6e;
   background: var(--tie);
@@ -144,30 +155,591 @@ button.quiet {
   margin: 0.25rem 0 0.75rem;
 }
 
-.sessions {
+button.soft,
+a.button.soft {
+  color: var(--print);
+  background: var(--plastic);
+}
+
+button.stop {
+  color: var(--stop);
+}
+
+.soft-text {
+  overflow-wrap: anywhere;
+  font-size: 0.9375rem;
+  color: var(--print-soft);
+}
+
+input:not([type='radio'], [type='checkbox']),
+textarea,
+select {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.625rem 1rem;
+  border: 2px solid var(--print-soft);
+  border-radius: 1rem;
+  font: inherit; /* below 16px iOS zooms in */
+  font-weight: 400;
+  color: inherit;
+  background: var(--ground);
+}
+
+textarea {
+  display: block;
+  resize: none;
+}
+
+label {
+  display: block;
+  font-weight: 700;
+}
+
+fieldset {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+pre,
+.code {
+  font: 0.875rem/1.5 ui-monospace, monospace;
+}
+
+input.code {
+  font-size: 1rem;
+}
+
+pre {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+mark {
+  border-radius: 0.25rem;
+  color: #182a6e;
+  background: var(--tie);
+}
+
+/* Yellow is only for what waits for the user. */
+.tie {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 1.25rem;
+  font-weight: 700;
+  color: #182a6e;
+  background: var(--tie);
+}
+
+.tie button {
+  color: #ffffff;
+  background: #182a6e;
+}
+
+.row {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.row > * {
+  flex: 1;
+}
+
+.row.small {
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+}
+
+.row.small > * {
+  flex: none;
+}
+
+.option {
+  display: flex;
+  gap: 0.75rem;
+  align-items: start;
+  min-height: 3rem;
+  padding: 0.625rem 0;
+  font-weight: 400;
+}
+
+.option input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.125rem 0 0;
+  accent-color: var(--action);
+}
+
+.option small {
+  display: block;
+  color: var(--print-soft);
+}
+
+legend {
+  padding: 0;
+  font-weight: 700;
+}
+
+/* Sessions and the form for a new one. */
+.page {
+  display: grid;
+  gap: 1rem;
   max-width: 44rem;
   margin: 0 auto;
   padding: 1rem 1.25rem 2rem;
 }
 
-.sessions header {
+.page > .offline {
+  margin: -1rem -1.25rem 0;
+}
+
+.page header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 1rem;
 }
 
-.sessions section {
-  padding: 1rem 0;
-  border-top: 2px solid var(--plastic);
+.project {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1rem;
 }
 
-.sessions h2 {
+.project .button {
+  flex: none;
+}
+
+.list {
+  padding: 0;
+  list-style: none;
+}
+
+.list a {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 0.75rem;
+  margin-top: 0.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 1rem;
+  color: inherit;
+  text-decoration: none;
+  background: var(--plastic);
+}
+
+.list .title {
+  grid-column: 1 / -1;
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mark {
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.mark.waits {
+  padding: 0 0.625rem;
+  border-radius: 1rem;
+  color: #182a6e;
+  background: var(--tie);
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.back::before {
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-right: 0.375rem;
+  border: solid currentColor;
+  border-width: 0 0 3px 3px;
+  content: '';
+  rotate: 45deg;
+}
+
+/* Chat: the messages scroll, the rest stays. */
+.chat {
+  display: flex;
+  flex-direction: column;
+  height: calc(var(--height, 100dvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  max-width: 50rem;
+  margin: 0 auto;
+}
+
+.chat header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 1rem;
+}
+
+.chat h1 {
+  overflow: hidden;
+  font-size: 1.0625rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.timeline {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding: 0.5rem 1rem 1rem;
+}
+
+.timeline > * + * {
+  margin-top: 0.75rem;
+}
+
+.timeline img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 16rem;
+  margin-top: 0.5rem;
+  border-radius: 0.75rem;
+}
+
+.user {
+  width: fit-content;
+  max-width: 88%;
+  margin-left: auto;
+  padding: 0.625rem 1rem;
+  border-radius: 1.25rem 1.25rem 0.25rem 1.25rem;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  background: var(--plastic);
+}
+
+.user.pending {
+  border: 2px dashed var(--print-soft);
+  background: none;
+}
+
+.markdown {
+  overflow-wrap: anywhere;
+}
+
+.markdown > * + *,
+.markdown li > * + * {
+  margin-top: 0.625rem;
+}
+
+.markdown .heading {
+  font-weight: 800;
+}
+
+.markdown :is(ul, ol) {
+  padding-left: 1.375rem;
+}
+
+.markdown pre {
+  padding: 0.75rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--plastic);
+}
+
+.markdown blockquote {
+  padding-left: 0.875rem;
+  border-left: 3px solid var(--print-soft);
+}
+
+.markdown .wide {
+  overflow-x: auto;
+}
+
+.markdown :is(th, td) {
+  padding: 0.25rem 0.75rem 0.25rem 0;
+  text-align: left;
+  vertical-align: top;
+}
+
+summary {
+  min-height: 2.5rem;
+  line-height: 2.5rem;
+  cursor: pointer;
+}
+
+.thinking {
+  color: var(--print-soft);
+}
+
+.thinking p {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.tool summary {
+  overflow: hidden;
+  list-style: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tool summary::-webkit-details-marker {
+  display: none;
+}
+
+.tool .line {
+  font: 0.875rem ui-monospace, monospace;
+  color: var(--print-soft);
+}
+
+.tool pre {
+  max-height: 20rem;
+  margin-bottom: 0.5rem;
+  padding: 0.75rem 1rem;
+  overflow-y: auto;
+  border-radius: 0.75rem;
+  background: var(--plastic);
+}
+
+.state {
+  display: inline-block;
+  width: 0.75rem;
+  height: 0.75rem;
+  margin-right: 0.375rem;
+  border: 2px solid var(--print-soft);
+  border-radius: 50%;
+}
+
+.state.done {
+  border-color: var(--action);
+  background: var(--action);
+}
+
+.state.failed {
+  border-color: var(--stop);
+  border-radius: 0.125rem;
+  background: var(--stop);
+}
+
+.state.running {
+  border-color: var(--action);
+  border-right-color: transparent;
+  animation: turn 1s linear infinite;
+}
+
+.doing {
+  font-weight: 700;
+  color: var(--print-soft);
+}
+
+@keyframes turn {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .state.running {
+    animation: none;
+  }
+}
+
+.below {
+  flex: none;
+  max-height: 80%;
+  overflow-y: auto;
+}
+
+.below > .error,
+.notice,
+.conflict {
+  padding: 0.75rem 1rem;
+}
+
+.conflict {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.composer {
+  position: relative;
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+}
+
+.page .composer {
+  padding: 0;
+}
+
+.composer textarea {
+  max-height: 10rem;
+}
+
+.composer .row > :last-child {
+  margin-left: auto;
+}
+
+.composer .row > * {
+  flex: none;
+}
+
+.found {
+  max-height: 12rem;
+  padding: 0.25rem 1rem;
+  overflow-y: auto;
+  border-radius: 1rem;
+  list-style: none;
+  background: var(--plastic);
+}
+
+.found button {
+  width: 100%;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.pictures {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+}
+
+.pictures button {
+  flex: none;
+  padding: 0;
+  background: none;
+}
+
+.pictures img {
+  display: block;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 0.75rem;
+  object-fit: cover;
+}
+
+.status {
+  display: flex;
+  gap: 1rem;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: var(--print-soft);
+  background: none;
+}
+
+.danger {
+  font-weight: 700;
+  color: var(--stop);
+}
+
+/* An approval is a bag with its yellow tie. */
+.sheet {
+  padding: 1rem;
+  border-top: 0.5rem solid var(--tie);
+  border-radius: 1.5rem 1.5rem 0 0;
+  background: var(--plastic);
+}
+
+.sheet fieldset {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.sheet h2 {
+  overflow-wrap: anywhere;
   font-size: 1.25rem;
 }
 
-.path {
-  margin-bottom: 0.5rem;
+.sheet .call {
+  display: grid;
+  gap: 0.5rem;
+  max-height: calc(var(--height, 100dvh) * 0.35);
+  padding: 0.75rem 1rem;
+  overflow-y: auto;
+  border-radius: 1rem;
   overflow-wrap: anywhere;
+  background: var(--ground);
+}
+
+.sheet dt {
+  font-size: 0.9375rem;
   color: var(--print-soft);
+}
+
+.sheet dd {
+  margin: 0;
+}
+
+.sheet .error:empty {
+  display: none;
+}
+
+.sheet button.soft {
+  background: var(--ground);
+}
+
+.tabs {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+}
+
+.tabs button {
+  flex: none;
+  color: var(--print);
+  background: var(--ground);
+}
+
+.tabs button.given {
+  text-decoration: underline;
+}
+
+.tabs button[aria-selected='true'] {
+  color: var(--on-action);
+  background: var(--action);
+}
+
+dialog {
+  width: min(100%, 30rem);
+  max-width: 100%;
+  max-height: 90%;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 1.5rem 1.5rem 0 0;
+  color: inherit;
+  background: var(--ground);
+}
+
+dialog::backdrop {
+  background: rgb(16 26 60 / 0.5);
+}
+
+.settings {
+  display: grid;
+  gap: 1rem;
+  padding: 1.5rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 40rem) {
+  dialog {
+    margin: auto;
+    border-radius: 1.5rem;
+  }
+}
+
+.more {
+  font-size: 0.9375rem;
+  font-weight: 700;
 }

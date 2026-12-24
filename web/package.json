@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@fontsource/m-plus-rounded-1c": "^5.3.1",
+    "marked": "^18.4.4",
     "preact": "^11.3.0"
   },
   "devDependencies": {

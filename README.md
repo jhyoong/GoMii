@@ -5,15 +5,16 @@ Just like the project name, `trash` in Go!
 
 GoMii runs [gohome](https://github.com/jhyoong/GoHome) sessions from a phone on your own network. The design is in [PLAN.md](PLAN.md).
 
-**Status:** you can log in over HTTPS and install the app on the Home Screen. It cannot open gohome sessions yet: that needs gohome's control mode.
+**Status:** everything under "In version 1" in PLAN.md works: chat, approvals, questions, subagents, pictures, and changing the model and mode. There are no notifications yet.
 
 ## Build
 
-Needs Go 1.26 and Node 22.12 or newer.
+Needs Go 1.26 and Node 22.12 or newer. To run, it needs a gohome with control mode (`gohome --control`, protocol 1).
 
 ```
 make          # web app and ./gomii
-make test
+make test                                      # skips what needs gohome, if it is not in PATH
+make test-gohome GOHOME=/path/to/gohome       # all Go tests, with the real gohome and a fake model
 ```
 
 ## Set up
@@ -25,6 +26,7 @@ make test
      "hosts": ["gomii.home.example"],
      "tlsCert": "/path/cert.pem",
      "tlsKey": "/path/key.pem",
+     "gohome": "/full/path/to/gohome",
      "projects": ["/home/me/code/app"]
    }
    ```
@@ -33,7 +35,14 @@ make test
 
    Browsers send GoMii's login cookie to every HTTPS port of the same host name. A server there cannot change or approve anything with it, but it can read what GoMii shows. Better give GoMii a name of its own.
 2. `gomii passwd` sets the password. It also logs out all devices.
-3. `gomii` starts the server on port 8443. To keep it running, see the service files in [deploy](deploy).
+3. `gomii` starts the server on port 8443. To keep it running, see the service files in [deploy](deploy). Set `PATH` there: the agent runs its commands with it.
+
+## Use
+
+- **One run at a time.** Another session can start when the first one is done, stopped or put aside.
+- **Terminal and phone.** Both can open the same session, but not at the same time. GoMii lets go of a session 10 minutes after its last run (`idleCloseMinutes`), or when you use another one.
+- **Restart.** A run goes on when GoMii stops. At the next approval it waits, and you continue it from the session list.
+- **On the Home Screen (iPhone):** open GoMii in Safari, tap Share, then Add to Home Screen.
 
 ## Develop
 

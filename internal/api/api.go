@@ -2,6 +2,7 @@
 package api
 
 import (
+	"compress/gzip"
 	"encoding/json"
 	"errors"
 	"io/fs"
@@ -9,7 +10,6 @@ import (
 	"math"
 	"net"
 	"net/http"
-	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -17,33 +17,52 @@ import (
 
 	"github.com/jhyoong/GoMii/internal/auth"
 	"github.com/jhyoong/GoMii/internal/config"
+	"github.com/jhyoong/GoMii/internal/gohome"
 	"github.com/jhyoong/GoMii/internal/runner"
 )
 
 // Images only from GoMii itself: a remote image in the model's text could
-// carry data out.
-const csp = "default-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'"
+// carry data out. blob: is a picture the user is about to send.
+const csp = "default-src 'self'; img-src 'self' blob:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; object-src 'none'"
 
 type server struct {
-	cfg  config.Config
-	auth *auth.Store
-	log  *runner.Log
+	cfg     config.Config
+	auth    *auth.Store
+	gohome  gohome.Program
+	runner  *runner.Manager
+	index   *runner.Index
+	log     *runner.Log
+	uploads string
 }
 
-// New returns the handler for everything GoMii serves. web holds the built web app.
-func New(cfg config.Config, store *auth.Store, events *runner.Log, web fs.FS) http.Handler {
-	s := &server{cfg, store, events}
+// Options are the parts the handlers use.
+type Options struct {
+	Config  config.Config
+	Auth    *auth.Store
+	Gohome  gohome.Program
+	Runner  *runner.Manager
+	Index   *runner.Index
+	Events  *runner.Log
+	Uploads string // folder for images until gohome has read them
+	Web     fs.FS  // the built web app
+}
+
+// New returns the handler for everything GoMii serves.
+func New(o Options) http.Handler {
+	s := &server{
+		cfg: o.Config, auth: o.Auth, gohome: o.Gohome, runner: o.Runner, index: o.Index,
+		log: o.Events, uploads: o.Uploads,
+	}
 
 	private := http.NewServeMux()
 	private.HandleFunc("POST /api/logout", s.logout)
-	private.HandleFunc("GET /api/state", s.state)
-	private.HandleFunc("GET /api/projects", s.projects)
 	private.HandleFunc("GET /api/events", s.events)
+	s.routes(private)
 
 	mux := http.NewServeMux()
-	mux.Handle("/", static(web))
+	mux.Handle("/", static(o.Web))
 	mux.HandleFunc("POST /api/login", s.login)
-	mux.Handle("/api/", s.needLogin(private))
+	mux.Handle("/api/", s.needLogin(s.once(private)))
 
 	return s.checkHost(secureHeaders(http.NewCrossOriginProtection().Handler(mux)))
 }
@@ -134,7 +153,7 @@ func (s *server) login(w http.ResponseWriter, r *http.Request) {
 		internal(w, err)
 	default:
 		s.setCookie(w, value, auth.LoginLifetime)
-		reply(w, map[string]string{"key": key})
+		reply(w, r, map[string]string{"key": key})
 	}
 }
 
@@ -145,22 +164,6 @@ func (s *server) logout(w http.ResponseWriter, r *http.Request) {
 	}
 	s.setCookie(w, "", -time.Second)
 	w.WriteHeader(http.StatusNoContent)
-}
-
-func (s *server) state(w http.ResponseWriter, r *http.Request) {
-	reply(w, map[string]string{"process": "none", "lastEvent": s.log.Last()})
-}
-
-func (s *server) projects(w http.ResponseWriter, r *http.Request) {
-	type project struct {
-		Path string `json:"path"`
-		Name string `json:"name"`
-	}
-	list := []project{}
-	for _, p := range s.cfg.Projects {
-		list = append(list, project{p, filepath.Base(p)})
-	}
-	reply(w, list)
 }
 
 func static(web fs.FS) http.Handler {
@@ -180,9 +183,22 @@ func static(web fs.FS) http.Handler {
 	})
 }
 
-func reply(w http.ResponseWriter, v any) {
+// reply sends JSON. A long session has megabytes of text, so it is compressed.
+func reply(w http.ResponseWriter, r *http.Request, v any) {
+	data, err := json.Marshal(v)
+	if err != nil {
+		internal(w, err)
+		return
+	}
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(v)
+	if len(data) < 4096 || !strings.Contains(r.Header.Get("Accept-Encoding"), "gzip") {
+		w.Write(data)
+		return
+	}
+	w.Header().Set("Content-Encoding", "gzip")
+	z, _ := gzip.NewWriterLevel(w, gzip.BestSpeed)
+	z.Write(data)
+	z.Close()
 }
 
 // fail sends a text the web app can show as it is.
