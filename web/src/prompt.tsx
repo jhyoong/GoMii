@@ -132,7 +132,10 @@ function Approval({ r, subagent, https, broad, answer }: ApprovalProps) {
         )}
         {r.auto_reason && (
           <p>
-            The auto mode model flagged this: <q><Exact text={r.auto_reason} /></q>
+            The auto mode model flagged this:{' '}
+            <q>
+              <Exact text={r.auto_reason} />
+            </q>
           </p>
         )}
         {r.auto_error && (
@@ -157,7 +160,14 @@ function Approval({ r, subagent, https, broad, answer }: ApprovalProps) {
           {hasPattern ? (
             <label>
               {r.tool === 'shell' ? 'Always allow commands that match' : 'Always allow this host'}
-              <input class="code" autocapitalize="off" autocorrect="off" spellcheck={false} value={pattern} onInput={(e) => setPattern(e.currentTarget.value)} />
+              <input
+                class="code"
+                autocapitalize="off"
+                autocorrect="off"
+                spellcheck={false}
+                value={pattern}
+                onInput={(e) => setPattern(e.currentTarget.value)}
+              />
             </label>
           ) : (
             <p>This allows every later call of this tool in the project.</p>

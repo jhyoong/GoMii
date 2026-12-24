@@ -20,3 +20,7 @@ test('the ring stays between empty and full', () => {
 test('another icon is another element', () => {
   expect((Icon({ name: 'spinner' }) as any).key).not.toBe((Icon({ name: 'check' }) as any).key)
 })
+
+test('names of icons do not clash with other classes', () => {
+  expect((Icon({ name: 'back' }) as any).props.class).toBe('icon icon-back')
+})

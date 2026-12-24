@@ -14,10 +14,12 @@ interface Data {
 }
 
 const STEP = 20
+const REFRESH_MS = 60_000
 
-export function Sessions({ loggedOut }: { loggedOut(): void }) {
+/** wide: the list stays next to the session that is open. */
+export function Sessions({ wide, open, loggedOut }: { wide: boolean; open?: string; loggedOut(): void }) {
   const [limit, setLimit] = useState(STEP)
-  const [open, setOpen] = useState(false)
+  const [settings, setSettings] = useState(false)
   const live = useLive<Data>(
     'sessions-' + limit,
     async () => {
@@ -41,14 +43,21 @@ export function Sessions({ loggedOut }: { loggedOut(): void }) {
     document.addEventListener('visibilitychange', back)
     return () => document.removeEventListener('visibilitychange', back)
   }, [live.reload])
+  // A list that stays open would show old times.
+  useEffect(() => {
+    if (!wide) return
+    const timer = setInterval(() => document.visibilityState === 'visible' && live.reload(), REFRESH_MS)
+    return () => clearInterval(timer)
+  }, [wide, live.reload])
 
   if (live.failed) return <Failed error={live.failed} loggedOut={loggedOut} />
   const { waits, rest } = data ? arrange(data.projects.projects, data.groups, data.app) : { waits: [], rest: [] }
+  const Root = wide ? 'nav' : 'main' // a page has one main
   return (
-    <main class="sessions">
+    <Root class="sessions" aria-label="Sessions">
       <header class="bar">
         <h1>Sessions</h1>
-        <IconButton icon="gear" label="Settings" onClick={() => setOpen(true)} />
+        <IconButton icon="gear" label="Settings" onClick={() => setSettings(true)} />
       </header>
       {!live.online && <Offline />}
       {data?.app.error && (
@@ -61,7 +70,7 @@ export function Sessions({ loggedOut }: { loggedOut(): void }) {
         <ul class="waits">
           {waits.map(({ s, project }) => (
             <li key={s.id}>
-              <a class="session" href={'#/s/' + encodeURIComponent(s.id)}>
+              <a class="session" href={'#/s/' + encodeURIComponent(s.id)} aria-current={s.id === open ? 'page' : undefined}>
                 <Icon name="clock" />
                 <span>
                   <span class="title">{title(s)}</span>
@@ -93,7 +102,7 @@ export function Sessions({ loggedOut }: { loggedOut(): void }) {
           {p.error && <p class="error">{p.error}</p>}
           <ul>
             {sessions.map((s) => (
-              <Row key={s.id} s={s} app={data!.app} />
+              <Row key={s.id} s={s} app={data!.app} open={s.id === open} />
             ))}
           </ul>
           {total === 0 && <p class="soft-text">No sessions yet.</p>}
@@ -104,8 +113,8 @@ export function Sessions({ loggedOut }: { loggedOut(): void }) {
           )}
         </section>
       ))}
-      {open && <AppSettings close={() => setOpen(false)} loggedOut={loggedOut} />}
-    </main>
+      {settings && <AppSettings close={() => setSettings(false)} loggedOut={loggedOut} />}
+    </Root>
   )
 }
 
@@ -143,12 +152,12 @@ export function mark(s: Listed, app: State): { icon: IconName; text: string; wai
 
 const title = (s: Listed) => exact(s.title.replace(/\s+/g, ' ').trim()) || 'Without a title'
 
-function Row({ s, app }: { s: Listed; app: State }) {
+function Row({ s, app, open }: { s: Listed; app: State; open: boolean }) {
   const m = mark(s, app)
   const last = new Date(s.lastActive)
   return (
     <li>
-      <a class="session" href={'#/s/' + encodeURIComponent(s.id)}>
+      <a class="session" href={'#/s/' + encodeURIComponent(s.id)} aria-current={open ? 'page' : undefined}>
         {m ? <Icon name={m.icon} label={m.text} /> : <Icon name="dot" />}
         <span class="title">{title(s)}</span>
         <time dateTime={s.lastActive} title={last.toLocaleString()}>
