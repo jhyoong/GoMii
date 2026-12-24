@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks'
-import { getProjects, getSessions, getState, type Group, type Listed, type Projects, type State } from './api'
-import { IconButton } from './icons'
+import { getProjects, getSessions, getState, type Group, type Listed, type Project, type Projects, type State } from './api'
+import { Icon, IconButton, type IconName } from './icons'
 import { number, useLive } from './live'
 import { exact } from './text'
 import { Failed, Loading, Offline } from './parts'
@@ -43,91 +43,129 @@ export function Sessions({ loggedOut }: { loggedOut(): void }) {
   }, [live.reload])
 
   if (live.failed) return <Failed error={live.failed} loggedOut={loggedOut} />
+  const { waits, rest } = data ? arrange(data.projects.projects, data.groups, data.app) : { waits: [], rest: [] }
   return (
-    <main class="page">
-      {!live.online && <Offline />}
-      <header>
+    <main class="sessions">
+      <header class="bar">
         <h1>Sessions</h1>
         <IconButton icon="gear" label="Settings" onClick={() => setOpen(true)} />
       </header>
+      {!live.online && <Offline />}
       {data?.app.error && (
         <p class="error" role="alert">
           {data.app.error}
         </p>
       )}
       {!data && <Loading />}
+      {waits.length > 0 && (
+        <ul class="waits">
+          {waits.map(({ s, project }) => (
+            <li key={s.id}>
+              <a class="session" href={'#/s/' + encodeURIComponent(s.id)}>
+                <Icon name="clock" />
+                <span>
+                  <span class="title">{title(s)}</span>
+                  <small>Waits for you in {project}</small>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
       {data?.projects.projects.length === 0 && (
         <p>
           No projects yet. Add folders to <code>projects</code> in <code>~/.gomii/config.json</code>, then restart GoMii.
         </p>
       )}
-      {data?.projects.projects.map((p) => {
-        const group = data.groups.find((g) => g.project === p.path)
-        return (
-          <section key={p.path}>
-            <div class="project">
-              <div>
-                <h2>{p.name}</h2>
-                <p class="soft-text">{p.path}</p>
-              </div>
-              {!p.error && (
-                <a class="button" href={'#/new/' + encodeURIComponent(p.path)}>
-                  New session
-                </a>
-              )}
-            </div>
-            {p.error && <p class="error">{p.error}</p>}
-            <ul class="list">
-              {group?.sessions.map((s) => (
-                <Row key={s.id} s={s} app={data.app} />
-              ))}
-            </ul>
-            {group && group.total === 0 && <p class="soft-text">No sessions yet.</p>}
-            {group && group.sessions.length < group.total && (
-              <button class="quiet" onClick={() => setLimit(limit * 5)}>
-                Show more of {group.total}
-              </button>
+      {rest.map(({ project: p, showPath, total, loaded, sessions }) => (
+        <section key={p.path}>
+          <header class="project">
+            <h2 title={p.path}>
+              {p.name}
+              {showPath && <small>{p.path}</small>}
+            </h2>
+            {!p.error && (
+              <a class="only-icon" href={'#/new/' + encodeURIComponent(p.path)} aria-label={'New session in ' + p.name} title="New session">
+                <Icon name="plus" />
+              </a>
             )}
-          </section>
-        )
-      })}
+          </header>
+          {p.error && <p class="error">{p.error}</p>}
+          <ul>
+            {sessions.map((s) => (
+              <Row key={s.id} s={s} app={data!.app} />
+            ))}
+          </ul>
+          {total === 0 && <p class="soft-text">No sessions yet.</p>}
+          {total !== undefined && loaded < total && (
+            <button class="quiet" onClick={() => setLimit(limit * 5)}>
+              Show more of {total}
+            </button>
+          )}
+        </section>
+      ))}
       {open && <AppSettings close={() => setOpen(false)} loggedOut={loggedOut} />}
     </main>
   )
 }
 
+/** Sessions that wait for the user come first, whatever their project. */
+export function arrange(projects: Project[], groups: Group[], app: State) {
+  const waits: { s: Listed; project: string }[] = []
+  const rest = projects.map((project) => {
+    const group = groups.find((g) => g.project === project.path)
+    const sessions = (group?.sessions ?? []).filter((s) => {
+      if (!mark(s, app)?.waits) return true
+      waits.push({ s, project: project.name })
+      return false
+    })
+    const showPath = projects.some((p) => p !== project && p.name === project.name)
+    return { project, showPath, total: group?.total, loaded: group?.sessions.length ?? 0, sessions }
+  })
+  return { waits, rest }
+}
+
 /** What a session does now. waits: only the user can go on. */
-export function mark(s: Listed, app: State): { text: string; waits?: boolean } | undefined {
+export function mark(s: Listed, app: State): { icon: IconName; text: string; waits?: boolean } | undefined {
   if (app.session === s.id) {
-    if (app.process === 'waiting') return { text: 'Waits for you', waits: true }
-    if (app.process === 'running') return { text: 'Running' }
+    if (app.process === 'waiting') return { icon: 'clock', text: 'Waits for you', waits: true }
+    if (app.process === 'running') return { icon: 'spinner', text: 'Running' }
     return undefined
   }
-  if (s.live) return { text: s.lockMode === 'background' ? 'Running in the background' : 'Open in a terminal' }
-  if (s.parked) return { text: 'Waits for you', waits: true }
+  if (s.live) {
+    return s.lockMode === 'background'
+      ? { icon: 'spinner', text: 'Running in the background' }
+      : { icon: 'terminal', text: 'Open in a terminal' }
+  }
+  if (s.parked) return { icon: 'clock', text: 'Waits for you', waits: true }
   return undefined
 }
 
+const title = (s: Listed) => exact(s.title.replace(/\s+/g, ' ').trim()) || 'Without a title'
+
 function Row({ s, app }: { s: Listed; app: State }) {
   const m = mark(s, app)
+  const last = new Date(s.lastActive)
   return (
     <li>
-      <a href={'#/s/' + encodeURIComponent(s.id)}>
-        <span class="title">{exact(s.title.replace(/\s+/g, ' ').trim()) || 'Without a title'}</span>
-        <span class="soft-text">{ago(new Date(s.lastActive))}</span>
-        {m && <span class={m.waits ? 'mark waits' : 'mark'}>{m.text}</span>}
+      <a class="session" href={'#/s/' + encodeURIComponent(s.id)}>
+        {m ? <Icon name={m.icon} label={m.text} /> : <Icon name="dot" />}
+        <span class="title">{title(s)}</span>
+        <time dateTime={s.lastActive} title={last.toLocaleString()}>
+          {short(last)}
+        </time>
       </a>
     </li>
   )
 }
 
-const words = new Intl.RelativeTimeFormat('en', { numeric: 'auto' })
-
-export function ago(then: Date, now = new Date()): string {
-  const minutes = Math.round((then.getTime() - now.getTime()) / 60_000)
-  if (minutes > -1) return 'just now'
-  if (minutes > -60) return words.format(minutes, 'minute')
-  if (minutes > -60 * 24) return words.format(Math.round(minutes / 60), 'hour')
-  if (minutes > -60 * 24 * 7) return words.format(Math.round(minutes / 60 / 24), 'day')
-  return then.toLocaleDateString('en', { day: 'numeric', month: 'short', year: 'numeric' })
+/** The time since then, or the date after a week. */
+export function short(then: Date, now = new Date()): string {
+  const minutes = Math.floor((now.getTime() - then.getTime()) / 60_000)
+  if (minutes < 1) return 'now'
+  if (minutes < 60) return minutes + ' min'
+  if (minutes < 60 * 24) return Math.floor(minutes / 60) + ' h'
+  if (minutes < 60 * 24 * 7) return Math.floor(minutes / 60 / 24) + ' d'
+  const year = then.getFullYear() === now.getFullYear() ? undefined : 'numeric'
+  return then.toLocaleDateString('en', { day: 'numeric', month: 'short', year })
 }

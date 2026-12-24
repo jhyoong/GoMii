@@ -349,53 +349,129 @@ legend {
   justify-content: space-between;
 }
 
-.project {
+/* The bar on top of each screen. */
+.bar {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-top: 1rem;
-}
-
-.project .button {
   flex: none;
+  align-items: center;
+  min-height: 3.5rem;
+  padding: 0 0.5rem;
+  border-bottom: 1px solid var(--line);
 }
 
-.list {
-  padding: 0;
-  list-style: none;
-}
-
-.list a {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0 0.75rem;
-  margin-top: 0.5rem;
-  padding: 0.75rem 1rem;
-  border-radius: 1rem;
-  color: inherit;
-  text-decoration: none;
-  background: var(--card);
-}
-
-.list .title {
-  grid-column: 1 / -1;
+.bar h1 {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
-  font-weight: 600;
+  font-size: 1rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.mark {
-  font-size: 0.9375rem;
-  font-weight: 600;
+.sessions .bar h1 {
+  padding-left: 0.75rem;
+  font-size: 1.25rem;
 }
 
-.mark.waits {
-  padding: 0 0.625rem;
-  border-radius: 1rem;
-  color: var(--bg);
-  background: var(--wait);
+/* Sessions: rows from edge to edge. */
+.sessions {
+  padding-bottom: 1.5rem;
+}
+
+.sessions > p,
+.sessions section > p {
+  padding: 0.5rem 1.25rem;
+}
+
+.sessions ul {
+  padding: 0;
+  list-style: none;
+}
+
+.sessions .quiet {
+  margin: 0 0.75rem;
+  font-size: 0.875rem;
+}
+
+.project {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 2.75rem;
+  margin-top: 0.5rem;
+  padding: 0 0.5rem 0 1.25rem;
+}
+
+.project h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--soft);
+}
+
+.project small {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.session {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  text-decoration: none;
+  color: var(--text);
+}
+
+.session > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.session .title {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.session time {
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  color: var(--soft);
+}
+
+.session .icon {
+  width: 1.0625rem;
+  height: 1.0625rem;
+  color: var(--soft);
+}
+
+.session .spinner {
+  color: var(--acc);
+}
+
+.waits .session {
+  min-height: 3.75rem;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--wait) 13%, var(--bg));
+}
+
+.waits .title {
+  font-weight: 500;
+}
+
+.waits .icon,
+.waits small {
+  color: var(--wait);
+}
+
+.waits small {
+  display: block;
+  font-size: 0.8125rem;
 }
 
 .back {
