@@ -2,6 +2,7 @@
 :root,
 [data-theme='harbour'] {
   color-scheme: dark;
+  --shade: rgb(0 0 0 / 0.5); /* behind a sheet */
   --bg: #19212b;
   --card: #222c38; /* panels, sheets, the dock */
   --up: #2c3847; /* chips, the open session, second buttons */
