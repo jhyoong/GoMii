@@ -75,6 +75,7 @@ export function useLive<T>(
       }
     }
     function later() {
+      stream?.close() // a load can fail while the stream is still open
       stream = undefined
       if (!gone) timer = setTimeout(start, RETRY_MS)
     }
