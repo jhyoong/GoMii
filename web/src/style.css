@@ -1,0 +1,173 @@
+/* Colours of a Japanese city's rubbish bags: thin plastic, blue print, yellow tie. */
+:root {
+  color-scheme: light dark;
+  --ground: light-dark(#dfe8e6, #101a3c);
+  --plastic: light-dark(#f3f8f6, #1c2959);
+  --print: light-dark(#182a6e, #e4eaff);
+  --print-soft: light-dark(#4d5b8c, #a9b5e2);
+  --action: light-dark(#2546c4, #9db0ff);
+  --on-action: light-dark(#ffffff, #101a3c);
+  --tie: #f6c90e;
+  --stop: light-dark(#b8261b, #ff9d92);
+
+  font: 400 1.0625rem/1.5 'M PLUS Rounded 1c', system-ui, sans-serif;
+  color: var(--print);
+  background: var(--ground);
+  -webkit-text-size-adjust: 100%;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  min-height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+h1,
+h2 {
+  line-height: 1.2;
+  font-weight: 800;
+}
+
+code {
+  font: 0.9em ui-monospace, monospace;
+}
+
+button {
+  min-height: 3rem;
+  padding: 0 1.25rem;
+  border: 0;
+  border-radius: 1rem;
+  font: inherit;
+  font-weight: 700;
+  color: var(--on-action);
+  background: var(--action);
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+}
+
+button.quiet {
+  padding: 0 0.5rem;
+  color: var(--action);
+  background: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--action);
+  outline-offset: 3px;
+}
+
+.error {
+  color: var(--stop);
+  font-weight: 700;
+}
+
+.offline {
+  padding: 0.5rem 1.25rem;
+  color: #182a6e;
+  background: var(--tie);
+  font-weight: 700;
+}
+
+/* Login: the form is the bag. */
+.login {
+  display: grid;
+  place-items: center;
+  min-height: 85dvh;
+  padding: 5rem 1.25rem 1.25rem;
+}
+
+.bag {
+  position: relative;
+  display: grid;
+  width: min(100%, 23rem);
+  padding: 2.5rem 2rem 2rem;
+  border-radius: 7rem 7rem 2.5rem 2.5rem / 5rem 5rem 2.5rem 2.5rem;
+  background: var(--plastic);
+}
+
+.knot {
+  position: absolute;
+  bottom: calc(100% - 0.75rem);
+  left: 50%;
+  width: 9rem;
+  translate: -50%;
+  fill: var(--plastic);
+}
+
+.knot .tie {
+  stroke: var(--tie);
+  stroke-width: 9;
+  stroke-linecap: round;
+}
+
+.bag h1 {
+  font-size: 2.75rem;
+  text-align: center;
+}
+
+.bag h1 + p {
+  text-wrap: balance;
+  margin-bottom: 1.75rem;
+  text-align: center;
+  color: var(--print-soft);
+}
+
+.bag label {
+  margin-bottom: 0.25rem;
+  font-weight: 700;
+}
+
+.bag input {
+  width: 100%;
+  height: 3rem;
+  padding: 0 1rem;
+  border: 2px solid var(--print-soft);
+  border-radius: 1rem;
+  font: inherit;
+  color: inherit;
+  background: var(--ground);
+}
+
+.bag input[hidden] {
+  display: none;
+}
+
+.bag .error {
+  min-height: 1.5rem;
+  margin: 0.25rem 0 0.75rem;
+}
+
+.sessions {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1rem 1.25rem 2rem;
+}
+
+.sessions header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.sessions section {
+  padding: 1rem 0;
+  border-top: 2px solid var(--plastic);
+}
+
+.sessions h2 {
+  font-size: 1.25rem;
+}
+
+.path {
+  margin-bottom: 0.5rem;
+  overflow-wrap: anywhere;
+  color: var(--print-soft);
+}
