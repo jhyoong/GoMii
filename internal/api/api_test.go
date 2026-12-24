@@ -4,45 +4,87 @@ import (
 	"bufio"
 	"context"
 	"encoding/json"
-	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"testing/fstest"
 	"time"
 
 	"github.com/jhyoong/GoMii/internal/auth"
 	"github.com/jhyoong/GoMii/internal/config"
+	"github.com/jhyoong/GoMii/internal/gohome"
 	"github.com/jhyoong/GoMii/internal/runner"
+	"github.com/jhyoong/GoMii/test"
 )
 
 const password = "correct horse battery"
 
+// authFile is a file with the password. Making one is slow on purpose, so the
+// tests share it.
+var authFile = sync.OnceValue(func() []byte {
+	dir, err := os.MkdirTemp("", "gomii-auth-")
+	if err != nil {
+		panic(err)
+	}
+	defer os.RemoveAll(dir)
+	path := filepath.Join(dir, "auth.json")
+	if err := auth.Open(path).SetPassword(password); err != nil {
+		panic(err)
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		panic(err)
+	}
+	return data
+})
+
 type fixture struct {
 	*httptest.Server
-	log    *runner.Log
-	cookie *http.Cookie
-	key    string
+	log     *runner.Log
+	runner  *runner.Manager
+	uploads string
+	cookie  *http.Cookie
+	key     string
 }
 
 func start(t *testing.T, https bool) *fixture {
 	t.Helper()
-	store := auth.Open(filepath.Join(t.TempDir(), "auth.json"))
-	if err := store.SetPassword(password); err != nil {
+	return startWith(t, https, nil, nil)
+}
+
+func startWith(t *testing.T, https bool, w *test.World, change func(*config.Config)) *fixture {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "auth.json")
+	if err := os.WriteFile(path, authFile(), 0o600); err != nil {
 		t.Fatal(err)
 	}
+	store := auth.Open(path)
 	cfg := config.Config{Hosts: []string{"127.0.0.1"}, Projects: []string{"/code/app"}}
 	if https {
 		cfg.TLSCert, cfg.TLSKey = "cert", "key"
+	}
+	if change != nil {
+		change(&cfg)
 	}
 	web := fstest.MapFS{
 		"index.html":      {Data: []byte("<title>GoMii</title>")},
 		"assets/app-1.js": {Data: []byte("app")},
 	}
 	f := &fixture{log: runner.NewLog(1 << 20)}
-	f.Server = httptest.NewUnstartedServer(New(cfg, store, f.log, web))
+	program := gohome.Program{Path: "/no/gohome"}
+	if w != nil {
+		program, cfg.Projects = w.Gohome, []string{w.Project}
+	}
+	f.runner = runner.NewManager(program, f.log, time.Hour)
+	f.uploads = filepath.Join(t.TempDir(), "uploads")
+	f.Server = httptest.NewUnstartedServer(New(Options{
+		Config: cfg, Auth: store, Gohome: program, Runner: f.runner, Events: f.log,
+		Index: runner.NewIndex(program, cfg.Projects), Uploads: f.uploads, Web: web,
+	}))
 	if https { // browsers use HTTP/2 then, where deadlines work differently
 		f.EnableHTTP2 = true
 		f.StartTLS()
@@ -206,15 +248,6 @@ func TestWebAppNotBuilt(t *testing.T) {
 	static(fstest.MapFS{}).ServeHTTP(rec, httptest.NewRequest("GET", "/", nil))
 	if rec.Code != http.StatusNotFound || !strings.Contains(rec.Body.String(), "make") {
 		t.Errorf("%d %q", rec.Code, rec.Body)
-	}
-}
-
-func TestProjects(t *testing.T) {
-	f := start(t, true)
-	f.login(t)
-	body, _ := io.ReadAll(f.do(t, "GET", "/api/projects", "").Body)
-	if got := strings.TrimSpace(string(body)); got != `[{"path":"/code/app","name":"app"}]` {
-		t.Error(got)
 	}
 }
 

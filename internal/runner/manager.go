@@ -8,6 +8,7 @@ import (
 	"log"
 	"maps"
 	"os"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
@@ -103,6 +104,7 @@ type Manager struct {
 	returned  map[string]string
 	nextModel map[string]string // chosen by the user for the next process, by session
 	nextMode  map[string]string
+	images    map[string]map[string]string // by session: file name to path
 
 	delta delta
 }
@@ -135,6 +137,7 @@ func NewManager(program gohome.Program, events *Log, idle time.Duration) *Manage
 		gohome: program, log: events, idle: idle,
 		queue: map[string][]Message{}, returned: map[string]string{},
 		nextModel: map[string]string{}, nextMode: map[string]string{},
+		images: map[string]map[string]string{},
 	}
 	m.settled = sync.NewCond(&m.mu)
 	return m
@@ -236,6 +239,7 @@ func (m *Manager) View(ctx context.Context, cwd, id string) (View, error) {
 		if a := m.active; a != nil && a.id == id {
 			v.Session, v.LastEvent = a.snapshot, a.base
 			v.Model = a.Ready.Model
+			m.addImages(id, v.Session)
 			m.mu.Unlock()
 			return v, nil
 		}
@@ -252,12 +256,56 @@ func (m *Manager) View(ctx context.Context, cwd, id string) (View, error) {
 		if model := m.nextModel[id]; model != "" {
 			s.Model = model
 		}
+		m.addImages(id, s)
 		m.mu.Unlock()
 		if same {
 			v.Session, v.LastEvent = s, v.AppEvent
 			return v, nil
 		}
 	}
+}
+
+func (m *Manager) addImages(id string, s gohome.Session) {
+	add := func(messages []gohome.Message) {
+		for _, msg := range messages {
+			for _, b := range msg.Content {
+				m.addImage(id, b.Images)
+			}
+		}
+	}
+	add(s.Messages)
+	for _, sub := range s.Subagents {
+		add(sub.Messages)
+	}
+}
+
+// addImage remembers images that gohome saved in the folder of the session.
+func (m *Manager) addImage(id string, images []gohome.Image) {
+	for _, i := range images {
+		if !filepath.IsAbs(i.Path) || !strings.HasSuffix(filepath.Dir(i.Path), "-images") {
+			continue
+		}
+		if m.images[id] == nil {
+			m.images[id] = map[string]string{}
+		}
+		m.images[id][filepath.Base(i.Path)] = i.Path
+	}
+}
+
+// Image returns the path of an image of a session, or "".
+func (m *Manager) Image(ctx context.Context, cwd, id, name string) (string, error) {
+	find := func() string {
+		m.mu.Lock()
+		defer m.mu.Unlock()
+		return m.images[id][name]
+	}
+	if path := find(); path != "" {
+		return path, nil
+	}
+	if _, err := m.View(ctx, cwd, id); err != nil {
+		return "", err
+	}
+	return find(), nil
 }
 
 // ---- What gohome says. The calls come from the goroutine that reads stdout.
@@ -284,6 +332,7 @@ func (m *Manager) onLine(a *active, l gohome.Line) {
 		return
 	}
 
+	m.addImage(a.id, l.Images)
 	m.append(l.Raw)
 	switch {
 	case l.Kind == "steer_delivered":

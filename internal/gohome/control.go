@@ -54,6 +54,7 @@ type Line struct {
 	ID      string // of a prompt
 	Text    string // of a delta, a returned steer, a rewound message or a notice
 	Outcome string
+	Images  []Image
 }
 
 // Reply is gohome's answer to one line.
@@ -174,6 +175,7 @@ func (c *Control) parse(raw []byte) (Line, bool) {
 		OK                                        bool
 		Content, TextDelta, ThinkingDelta         string
 		RewoundText, Notice                       string
+		Images                                    []Image
 		EventSession                              string `json:"sessionID"`
 		Session                                   string `json:"session_id"`
 		Result                                    *struct{ Content string }
@@ -195,7 +197,7 @@ func (c *Control) parse(raw []byte) (Line, bool) {
 		raw = shortenResult(raw)
 	}
 	return Line{
-		Raw: raw, Type: in.Type, Kind: in.Kind, ID: in.ID, Outcome: in.Outcome,
+		Raw: raw, Type: in.Type, Kind: in.Kind, ID: in.ID, Outcome: in.Outcome, Images: in.Images,
 		Session: in.EventSession + in.Session,
 		Text:    in.Content + in.TextDelta + in.ThinkingDelta + in.RewoundText + in.Notice,
 	}, true
