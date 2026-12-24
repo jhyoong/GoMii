@@ -39,7 +39,7 @@ test('starts at the given event and passes events on', () => {
   now().emit('open')
   expect(h.online).toHaveBeenLastCalledWith(true)
   now().emit('message', '{"n":1}', 'e-6')
-  expect(h.event).toHaveBeenCalledWith({ n: 1 })
+  expect(h.event).toHaveBeenCalledWith({ n: 1 }, 'e-6')
 })
 
 test('wake reconnects from the last event and closes the old connection', () => {

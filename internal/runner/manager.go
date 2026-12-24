@@ -22,6 +22,7 @@ const (
 	joinDeltas = 50 * time.Millisecond
 	replyTime  = 60 * time.Second
 	closeTime  = 15 * time.Second
+	stopTime   = 5 * time.Second
 )
 
 // Refused is a request that does not fit the state. Code is for the web app
@@ -709,12 +710,16 @@ func (m *Manager) Open(cwd, id string) error {
 	return err
 }
 
-// Stop ends the run of a session, also one in the background.
+// Stop ends the run of a session, also one in the background. It waits a moment
+// for the end, so another session can start next.
 func (m *Manager) Stop(cwd, id string) error {
 	if a := m.of(id); a != nil {
 		r := m.send(a, "cancel", nil, func() {})
 		if !r.OK && r.Code != gohome.CodeIdle && r.Code != gohome.CodeGone {
 			return refusal(r)
+		}
+		for end := time.Now().Add(stopTime); time.Now().Before(end) && m.busy(a) != nil; {
+			time.Sleep(10 * time.Millisecond)
 		}
 		return nil
 	}

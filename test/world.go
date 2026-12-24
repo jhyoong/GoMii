@@ -236,3 +236,11 @@ func PNG(t testing.TB, dir string) string {
 	}
 	return path
 }
+
+// Think answers with a thought and then text.
+func (m *Model) Think(t testing.TB, thought, text string) {
+	t.Helper()
+	data, _ := json.Marshal(thought)
+	chunks := []string{fmt.Sprintf(`{"choices":[{"index":0,"delta":{"reasoning_content":%s}}]}`, data)}
+	m.answer(t, append(append(chunks, words(text)...), finish("stop"))...)
+}

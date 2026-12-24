@@ -1,0 +1,2997 @@
+[
+ {
+  "name": "thinking and text",
+  "before": {
+   "id": "egjwritw",
+   "cwd": "/home/me/project",
+   "model": "main",
+   "state": "",
+   "usage": null,
+   "messages": [],
+   "subagents": [],
+   "lastEvent": "FHQR4Q6K-1",
+   "app": {
+    "type": "state",
+    "process": "running",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {}
+   },
+   "appEvent": "FHQR4Q6K-4",
+   "nextMode": ""
+  },
+  "events": [
+   {
+    "type": "state",
+    "process": "idle",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {}
+   },
+   {
+    "session": "egjwritw",
+    "text": "first",
+    "type": "user_message"
+   },
+   {
+    "type": "state",
+    "process": "running",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {}
+   },
+   {
+    "kind": "sending",
+    "sessionID": "egjwritw"
+   },
+   {
+    "kind": "thinking_delta",
+    "sessionID": "egjwritw",
+    "thinkingDelta": "What to say?"
+   },
+   {
+    "kind": "thinking_done",
+    "sessionID": "egjwritw"
+   },
+   {
+    "kind": "token_delta",
+    "sessionID": "egjwritw",
+    "textDelta": "Hello **you**."
+   },
+   {
+    "kind": "usage_updated",
+    "sessionID": "egjwritw",
+    "usage": {
+     "inputTokens": 900,
+     "outputTokens": 20
+    }
+   },
+   {
+    "kind": "turn_done",
+    "sessionID": "egjwritw",
+    "stopReason": "stop",
+    "turnStats": {
+     "outputTokens": 20,
+     "inputTokens": 900,
+     "cacheReadTokens": 0,
+     "cacheWriteTokens": 0,
+     "elapsed": 668292
+    }
+   },
+   {
+    "kind": "run_done",
+    "sessionID": "egjwritw"
+   },
+   {
+    "type": "run_end",
+    "session_id": "egjwritw",
+    "outcome": "done"
+   },
+   {
+    "type": "state",
+    "process": "running",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {}
+   }
+  ],
+  "after": {
+   "id": "egjwritw",
+   "cwd": "/home/me/project",
+   "model": "main",
+   "state": "open",
+   "usage": {
+    "inputTokens": 900,
+    "outputTokens": 20
+   },
+   "messages": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "first"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "thinking",
+       "text": "What to say?"
+      },
+      {
+       "kind": "text",
+       "text": "Hello **you**."
+      }
+     ],
+     "stopReason": "stop"
+    }
+   ],
+   "subagents": [],
+   "lastEvent": "FHQR4Q6K-13",
+   "app": {
+    "type": "state",
+    "process": "idle",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {}
+   },
+   "appEvent": "FHQR4Q6K-14",
+   "nextMode": ""
+  }
+ },
+ {
+  "name": "tools, a steer and a denied call",
+  "before": {
+   "id": "egjwritw",
+   "cwd": "/home/me/project",
+   "model": "main",
+   "state": "open",
+   "usage": {
+    "inputTokens": 900,
+    "outputTokens": 20
+   },
+   "messages": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "first"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "thinking",
+       "text": "What to say?"
+      },
+      {
+       "kind": "text",
+       "text": "Hello **you**."
+      }
+     ],
+     "stopReason": "stop"
+    }
+   ],
+   "subagents": [],
+   "lastEvent": "FHQR4Q6K-13",
+   "app": {
+    "type": "state",
+    "process": "idle",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {}
+   },
+   "appEvent": "FHQR4Q6K-14",
+   "nextMode": ""
+  },
+  "events": [
+   {
+    "type": "state",
+    "process": "idle",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {}
+   },
+   {
+    "session": "egjwritw",
+    "text": "work",
+    "type": "user_message"
+   },
+   {
+    "type": "state",
+    "process": "running",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {}
+   },
+   {
+    "kind": "sending",
+    "sessionID": "egjwritw"
+   },
+   {
+    "kind": "token_delta",
+    "sessionID": "egjwritw",
+    "textDelta": "I look at it."
+   },
+   {
+    "kind": "tool_call_done",
+    "sessionID": "egjwritw",
+    "toolCallID": "c1",
+    "toolName": "shell",
+    "inputJSON": "{\"command\":\"echo one\"}"
+   },
+   {
+    "kind": "usage_updated",
+    "sessionID": "egjwritw",
+    "usage": {
+     "inputTokens": 900,
+     "outputTokens": 20
+    }
+   },
+   {
+    "kind": "turn_done",
+    "sessionID": "egjwritw",
+    "stopReason": "tool_calls",
+    "turnStats": {
+     "outputTokens": 20,
+     "inputTokens": 900,
+     "cacheReadTokens": 0,
+     "cacheWriteTokens": 0,
+     "elapsed": 272416
+    }
+   },
+   {
+    "type": "state",
+    "process": "waiting",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "prompt": {
+     "id": "1-1",
+     "session": "egjwritw",
+     "request": {
+      "type": "approval_request",
+      "id": "c1",
+      "session_id": "egjwritw",
+      "tool": "shell",
+      "summary": "echo one",
+      "input": {
+       "command": "echo one"
+      },
+      "needs_sudo_password": false,
+      "password_only": false,
+      "auto_reason": "",
+      "auto_error": "",
+      "dir": "",
+      "suggested_pattern": "^echo one",
+      "can_allow_always": true
+     }
+    },
+    "steers": {},
+    "queue": {},
+    "returned": {}
+   },
+   {
+    "type": "state",
+    "process": "running",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {}
+   },
+   {
+    "kind": "tool_started",
+    "sessionID": "egjwritw",
+    "toolCallID": "c1",
+    "toolName": "shell",
+    "inputJSON": "{\"command\":\"echo one\"}"
+   },
+   {
+    "kind": "tool_result",
+    "sessionID": "egjwritw",
+    "toolCallID": "c1",
+    "result": {
+     "toolUseID": "c1",
+     "content": "[exit code 0]\none\n",
+     "isError": false,
+     "duration": 5014458
+    }
+   },
+   {
+    "kind": "sending",
+    "sessionID": "egjwritw"
+   },
+   {
+    "type": "state",
+    "process": "running",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {
+     "egjwritw": "a steer"
+    },
+    "queue": {},
+    "returned": {}
+   },
+   {
+    "kind": "tool_call_done",
+    "sessionID": "egjwritw",
+    "toolCallID": "c1",
+    "toolName": "shell",
+    "inputJSON": "{\"command\":\"exit 3\"}"
+   },
+   {
+    "kind": "usage_updated",
+    "sessionID": "egjwritw",
+    "usage": {
+     "inputTokens": 900,
+     "outputTokens": 20
+    }
+   },
+   {
+    "kind": "turn_done",
+    "sessionID": "egjwritw",
+    "stopReason": "tool_calls",
+    "turnStats": {
+     "outputTokens": 20,
+     "inputTokens": 900,
+     "cacheReadTokens": 0,
+     "cacheWriteTokens": 0,
+     "elapsed": 316292
+    }
+   },
+   {
+    "type": "state",
+    "process": "waiting",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "prompt": {
+     "id": "1-2",
+     "session": "egjwritw",
+     "request": {
+      "type": "approval_request",
+      "id": "c1",
+      "session_id": "egjwritw",
+      "tool": "shell",
+      "summary": "exit 3",
+      "input": {
+       "command": "exit 3"
+      },
+      "needs_sudo_password": false,
+      "password_only": false,
+      "auto_reason": "",
+      "auto_error": "",
+      "dir": "",
+      "suggested_pattern": "^exit 3",
+      "can_allow_always": true
+     }
+    },
+    "steers": {
+     "egjwritw": "a steer"
+    },
+    "queue": {},
+    "returned": {}
+   },
+   {
+    "type": "state",
+    "process": "running",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {
+     "egjwritw": "a steer"
+    },
+    "queue": {},
+    "returned": {}
+   },
+   {
+    "kind": "tool_result",
+    "sessionID": "egjwritw",
+    "toolCallID": "c1",
+    "result": {
+     "toolUseID": "c1",
+     "content": "not this",
+     "isError": true
+    }
+   },
+   {
+    "kind": "steer_delivered",
+    "sessionID": "egjwritw",
+    "steerText": "a steer"
+   },
+   {
+    "type": "state",
+    "process": "running",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {}
+   },
+   {
+    "kind": "sending",
+    "sessionID": "egjwritw"
+   },
+   {
+    "kind": "token_delta",
+    "sessionID": "egjwritw",
+    "textDelta": "Fine."
+   },
+   {
+    "kind": "usage_updated",
+    "sessionID": "egjwritw",
+    "usage": {
+     "inputTokens": 900,
+     "outputTokens": 20
+    }
+   },
+   {
+    "kind": "turn_done",
+    "sessionID": "egjwritw",
+    "stopReason": "stop",
+    "turnStats": {
+     "outputTokens": 20,
+     "inputTokens": 900,
+     "cacheReadTokens": 0,
+     "cacheWriteTokens": 0,
+     "elapsed": 172250
+    }
+   },
+   {
+    "kind": "run_done",
+    "sessionID": "egjwritw"
+   },
+   {
+    "type": "run_end",
+    "session_id": "egjwritw",
+    "outcome": "done"
+   },
+   {
+    "type": "state",
+    "process": "running",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {}
+   }
+  ],
+  "after": {
+   "id": "egjwritw",
+   "cwd": "/home/me/project",
+   "model": "main",
+   "state": "open",
+   "usage": {
+    "inputTokens": 900,
+    "outputTokens": 20
+   },
+   "messages": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "first"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "thinking",
+       "text": "What to say?"
+      },
+      {
+       "kind": "text",
+       "text": "Hello **you**."
+      }
+     ],
+     "stopReason": "stop"
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "work"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "text",
+       "text": "I look at it."
+      },
+      {
+       "kind": "tool_use",
+       "toolUseId": "c1",
+       "toolName": "shell",
+       "inputJson": "{\"command\":\"echo one\"}"
+      }
+     ],
+     "stopReason": "tool_calls"
+    },
+    {
+     "role": "tool",
+     "content": [
+      {
+       "kind": "tool_result",
+       "toolUseId": "c1",
+       "resultText": "[exit code 0]\none\n"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "tool_use",
+       "toolUseId": "c1",
+       "toolName": "shell",
+       "inputJson": "{\"command\":\"exit 3\"}"
+      }
+     ],
+     "stopReason": "tool_calls"
+    },
+    {
+     "role": "tool",
+     "content": [
+      {
+       "kind": "tool_result",
+       "toolUseId": "c1",
+       "resultText": "not this",
+       "isError": true
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "a steer"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "text",
+       "text": "Fine."
+      }
+     ],
+     "stopReason": "stop"
+    }
+   ],
+   "subagents": [],
+   "lastEvent": "FHQR4Q6K-42",
+   "app": {
+    "type": "state",
+    "process": "idle",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {}
+   },
+   "appEvent": "FHQR4Q6K-43",
+   "nextMode": ""
+  }
+ },
+ {
+  "name": "an image",
+  "before": {
+   "id": "egjwritw",
+   "cwd": "/home/me/project",
+   "model": "main",
+   "state": "open",
+   "usage": {
+    "inputTokens": 900,
+    "outputTokens": 20
+   },
+   "messages": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "first"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "thinking",
+       "text": "What to say?"
+      },
+      {
+       "kind": "text",
+       "text": "Hello **you**."
+      }
+     ],
+     "stopReason": "stop"
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "work"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "text",
+       "text": "I look at it."
+      },
+      {
+       "kind": "tool_use",
+       "toolUseId": "c1",
+       "toolName": "shell",
+       "inputJson": "{\"command\":\"echo one\"}"
+      }
+     ],
+     "stopReason": "tool_calls"
+    },
+    {
+     "role": "tool",
+     "content": [
+      {
+       "kind": "tool_result",
+       "toolUseId": "c1",
+       "resultText": "[exit code 0]\none\n"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "tool_use",
+       "toolUseId": "c1",
+       "toolName": "shell",
+       "inputJson": "{\"command\":\"exit 3\"}"
+      }
+     ],
+     "stopReason": "tool_calls"
+    },
+    {
+     "role": "tool",
+     "content": [
+      {
+       "kind": "tool_result",
+       "toolUseId": "c1",
+       "resultText": "not this",
+       "isError": true
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "a steer"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "text",
+       "text": "Fine."
+      }
+     ],
+     "stopReason": "stop"
+    }
+   ],
+   "subagents": [],
+   "lastEvent": "FHQR4Q6K-42",
+   "app": {
+    "type": "state",
+    "process": "idle",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {}
+   },
+   "appEvent": "FHQR4Q6K-43",
+   "nextMode": ""
+  },
+  "events": [
+   {
+    "type": "state",
+    "process": "idle",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {}
+   },
+   {
+    "session": "egjwritw",
+    "text": "look",
+    "type": "user_message"
+   },
+   {
+    "type": "state",
+    "process": "running",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {}
+   },
+   {
+    "kind": "user_images",
+    "sessionID": "egjwritw",
+    "images": [
+     {
+      "path": "/home/me/.gohome/sessions/gomii-test-1594979461-e129d3/2026-12-24-egjwritw-images/b6414b8e614d93fb.png",
+      "mediaType": "image/png",
+      "width": 8,
+      "height": 6,
+      "source": "/home/me/picture.png"
+     }
+    ]
+   },
+   {
+    "kind": "sending",
+    "sessionID": "egjwritw"
+   },
+   {
+    "kind": "token_delta",
+    "sessionID": "egjwritw",
+    "textDelta": "A picture."
+   },
+   {
+    "kind": "usage_updated",
+    "sessionID": "egjwritw",
+    "usage": {
+     "inputTokens": 900,
+     "outputTokens": 20
+    }
+   },
+   {
+    "kind": "turn_done",
+    "sessionID": "egjwritw",
+    "stopReason": "stop",
+    "turnStats": {
+     "outputTokens": 20,
+     "inputTokens": 900,
+     "cacheReadTokens": 0,
+     "cacheWriteTokens": 0,
+     "elapsed": 258417
+    }
+   },
+   {
+    "kind": "run_done",
+    "sessionID": "egjwritw"
+   },
+   {
+    "type": "run_end",
+    "session_id": "egjwritw",
+    "outcome": "done"
+   },
+   {
+    "type": "state",
+    "process": "running",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {}
+   }
+  ],
+  "after": {
+   "id": "egjwritw",
+   "cwd": "/home/me/project",
+   "model": "main",
+   "state": "open",
+   "usage": {
+    "inputTokens": 900,
+    "outputTokens": 20
+   },
+   "messages": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "first"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "thinking",
+       "text": "What to say?"
+      },
+      {
+       "kind": "text",
+       "text": "Hello **you**."
+      }
+     ],
+     "stopReason": "stop"
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "work"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "text",
+       "text": "I look at it."
+      },
+      {
+       "kind": "tool_use",
+       "toolUseId": "c1",
+       "toolName": "shell",
+       "inputJson": "{\"command\":\"echo one\"}"
+      }
+     ],
+     "stopReason": "tool_calls"
+    },
+    {
+     "role": "tool",
+     "content": [
+      {
+       "kind": "tool_result",
+       "toolUseId": "c1",
+       "resultText": "[exit code 0]\none\n"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "tool_use",
+       "toolUseId": "c1",
+       "toolName": "shell",
+       "inputJson": "{\"command\":\"exit 3\"}"
+      }
+     ],
+     "stopReason": "tool_calls"
+    },
+    {
+     "role": "tool",
+     "content": [
+      {
+       "kind": "tool_result",
+       "toolUseId": "c1",
+       "resultText": "not this",
+       "isError": true
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "a steer"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "text",
+       "text": "Fine."
+      }
+     ],
+     "stopReason": "stop"
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "look"
+      },
+      {
+       "kind": "image",
+       "images": [
+        {
+         "path": "/home/me/.gohome/sessions/gomii-test-1594979461-e129d3/2026-12-24-egjwritw-images/b6414b8e614d93fb.png",
+         "mediaType": "image/png",
+         "width": 8,
+         "height": 6,
+         "source": "/home/me/picture.png"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "text",
+       "text": "A picture."
+      }
+     ],
+     "stopReason": "stop"
+    }
+   ],
+   "subagents": [],
+   "lastEvent": "FHQR4Q6K-53",
+   "app": {
+    "type": "state",
+    "process": "idle",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {}
+   },
+   "appEvent": "FHQR4Q6K-54",
+   "nextMode": ""
+  }
+ },
+ {
+  "name": "a subagent",
+  "before": {
+   "id": "egjwritw",
+   "cwd": "/home/me/project",
+   "model": "main",
+   "state": "open",
+   "usage": {
+    "inputTokens": 900,
+    "outputTokens": 20
+   },
+   "messages": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "first"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "thinking",
+       "text": "What to say?"
+      },
+      {
+       "kind": "text",
+       "text": "Hello **you**."
+      }
+     ],
+     "stopReason": "stop"
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "work"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "text",
+       "text": "I look at it."
+      },
+      {
+       "kind": "tool_use",
+       "toolUseId": "c1",
+       "toolName": "shell",
+       "inputJson": "{\"command\":\"echo one\"}"
+      }
+     ],
+     "stopReason": "tool_calls"
+    },
+    {
+     "role": "tool",
+     "content": [
+      {
+       "kind": "tool_result",
+       "toolUseId": "c1",
+       "resultText": "[exit code 0]\none\n"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "tool_use",
+       "toolUseId": "c1",
+       "toolName": "shell",
+       "inputJson": "{\"command\":\"exit 3\"}"
+      }
+     ],
+     "stopReason": "tool_calls"
+    },
+    {
+     "role": "tool",
+     "content": [
+      {
+       "kind": "tool_result",
+       "toolUseId": "c1",
+       "resultText": "not this",
+       "isError": true
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "a steer"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "text",
+       "text": "Fine."
+      }
+     ],
+     "stopReason": "stop"
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "look"
+      },
+      {
+       "kind": "image",
+       "images": [
+        {
+         "path": "/home/me/.gohome/sessions/gomii-test-1594979461-e129d3/2026-12-24-egjwritw-images/b6414b8e614d93fb.png",
+         "mediaType": "image/png",
+         "width": 8,
+         "height": 6,
+         "source": "/home/me/picture.png"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "text",
+       "text": "A picture."
+      }
+     ],
+     "stopReason": "stop"
+    }
+   ],
+   "subagents": [],
+   "lastEvent": "FHQR4Q6K-53",
+   "app": {
+    "type": "state",
+    "process": "idle",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {}
+   },
+   "appEvent": "FHQR4Q6K-54",
+   "nextMode": ""
+  },
+  "events": [
+   {
+    "type": "state",
+    "process": "idle",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {}
+   },
+   {
+    "session": "egjwritw",
+    "text": "delegate",
+    "type": "user_message"
+   },
+   {
+    "type": "state",
+    "process": "running",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {}
+   },
+   {
+    "kind": "sending",
+    "sessionID": "egjwritw"
+   },
+   {
+    "kind": "tool_call_done",
+    "sessionID": "egjwritw",
+    "toolCallID": "s1",
+    "toolName": "subagent",
+    "inputJSON": "{\"task\":\"look around\"}"
+   },
+   {
+    "kind": "usage_updated",
+    "sessionID": "egjwritw",
+    "usage": {
+     "inputTokens": 900,
+     "outputTokens": 20
+    }
+   },
+   {
+    "kind": "turn_done",
+    "sessionID": "egjwritw",
+    "stopReason": "tool_calls",
+    "turnStats": {
+     "outputTokens": 20,
+     "inputTokens": 900,
+     "cacheReadTokens": 0,
+     "cacheWriteTokens": 0,
+     "elapsed": 342750
+    }
+   },
+   {
+    "type": "state",
+    "process": "waiting",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "prompt": {
+     "id": "1-3",
+     "session": "egjwritw",
+     "request": {
+      "type": "approval_request",
+      "id": "s1",
+      "session_id": "egjwritw",
+      "tool": "subagent",
+      "summary": "subagent",
+      "input": {
+       "task": "look around"
+      },
+      "needs_sudo_password": false,
+      "password_only": false,
+      "auto_reason": "",
+      "auto_error": "",
+      "dir": "",
+      "suggested_pattern": "",
+      "can_allow_always": true
+     }
+    },
+    "steers": {},
+    "queue": {},
+    "returned": {}
+   },
+   {
+    "type": "state",
+    "process": "running",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {}
+   },
+   {
+    "kind": "tool_started",
+    "sessionID": "egjwritw",
+    "toolCallID": "s1",
+    "toolName": "subagent",
+    "inputJSON": "{\"task\":\"look around\"}"
+   },
+   {
+    "kind": "session_started",
+    "sessionID": "egjwritw-sub-1",
+    "parentSessionID": "egjwritw",
+    "toolCallID": "s1"
+   },
+   {
+    "kind": "sending",
+    "sessionID": "egjwritw-sub-1"
+   },
+   {
+    "kind": "tool_call_done",
+    "sessionID": "egjwritw-sub-1",
+    "toolCallID": "c3",
+    "toolName": "shell",
+    "inputJSON": "{\"command\":\"echo child\"}"
+   },
+   {
+    "kind": "usage_updated",
+    "sessionID": "egjwritw-sub-1",
+    "usage": {
+     "inputTokens": 900,
+     "outputTokens": 20
+    }
+   },
+   {
+    "kind": "turn_done",
+    "sessionID": "egjwritw-sub-1",
+    "stopReason": "tool_calls",
+    "turnStats": {
+     "outputTokens": 20,
+     "inputTokens": 900,
+     "cacheReadTokens": 0,
+     "cacheWriteTokens": 0,
+     "elapsed": 194250
+    }
+   },
+   {
+    "type": "state",
+    "process": "waiting",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "prompt": {
+     "id": "1-4",
+     "session": "egjwritw-sub-1",
+     "request": {
+      "type": "approval_request",
+      "id": "c3",
+      "session_id": "egjwritw-sub-1",
+      "tool": "shell",
+      "summary": "echo child",
+      "input": {
+       "command": "echo child"
+      },
+      "needs_sudo_password": false,
+      "password_only": false,
+      "auto_reason": "",
+      "auto_error": "",
+      "dir": "",
+      "suggested_pattern": "^echo child",
+      "can_allow_always": true
+     }
+    },
+    "steers": {},
+    "queue": {},
+    "returned": {}
+   },
+   {
+    "type": "state",
+    "process": "running",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {}
+   },
+   {
+    "kind": "tool_started",
+    "sessionID": "egjwritw-sub-1",
+    "toolCallID": "c3",
+    "toolName": "shell",
+    "inputJSON": "{\"command\":\"echo child\"}"
+   },
+   {
+    "kind": "tool_result",
+    "sessionID": "egjwritw-sub-1",
+    "toolCallID": "c3",
+    "result": {
+     "toolUseID": "c3",
+     "content": "[exit code 0]\nchild\n",
+     "isError": false,
+     "duration": 11647542
+    }
+   },
+   {
+    "kind": "sending",
+    "sessionID": "egjwritw-sub-1"
+   },
+   {
+    "kind": "token_delta",
+    "sessionID": "egjwritw-sub-1",
+    "textDelta": "The child is done."
+   },
+   {
+    "kind": "usage_updated",
+    "sessionID": "egjwritw-sub-1",
+    "usage": {
+     "inputTokens": 900,
+     "outputTokens": 20
+    }
+   },
+   {
+    "kind": "turn_done",
+    "sessionID": "egjwritw-sub-1",
+    "stopReason": "stop",
+    "turnStats": {
+     "outputTokens": 20,
+     "inputTokens": 900,
+     "cacheReadTokens": 0,
+     "cacheWriteTokens": 0,
+     "elapsed": 232042
+    }
+   },
+   {
+    "kind": "run_done",
+    "sessionID": "egjwritw-sub-1"
+   },
+   {
+    "kind": "session_ended",
+    "sessionID": "egjwritw-sub-1",
+    "endReason": "done"
+   },
+   {
+    "kind": "tool_result",
+    "sessionID": "egjwritw",
+    "toolCallID": "s1",
+    "result": {
+     "toolUseID": "s1",
+     "content": "The child is done.\n\n[subagent egjwritw-sub-1. To continue it, call subagent with resume_id=\"egjwritw-sub-1\" and a new task.]",
+     "isError": false,
+     "duration": 16450167
+    }
+   },
+   {
+    "kind": "sending",
+    "sessionID": "egjwritw"
+   },
+   {
+    "kind": "token_delta",
+    "sessionID": "egjwritw",
+    "textDelta": "All done."
+   },
+   {
+    "kind": "usage_updated",
+    "sessionID": "egjwritw",
+    "usage": {
+     "inputTokens": 900,
+     "outputTokens": 20
+    }
+   },
+   {
+    "kind": "turn_done",
+    "sessionID": "egjwritw",
+    "stopReason": "stop",
+    "turnStats": {
+     "outputTokens": 20,
+     "inputTokens": 900,
+     "cacheReadTokens": 0,
+     "cacheWriteTokens": 0,
+     "elapsed": 221917
+    }
+   },
+   {
+    "kind": "run_done",
+    "sessionID": "egjwritw"
+   },
+   {
+    "type": "run_end",
+    "session_id": "egjwritw",
+    "outcome": "done"
+   },
+   {
+    "type": "state",
+    "process": "running",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {}
+   }
+  ],
+  "after": {
+   "id": "egjwritw",
+   "cwd": "/home/me/project",
+   "model": "main",
+   "state": "open",
+   "usage": {
+    "inputTokens": 900,
+    "outputTokens": 20
+   },
+   "messages": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "first"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "thinking",
+       "text": "What to say?"
+      },
+      {
+       "kind": "text",
+       "text": "Hello **you**."
+      }
+     ],
+     "stopReason": "stop"
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "work"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "text",
+       "text": "I look at it."
+      },
+      {
+       "kind": "tool_use",
+       "toolUseId": "c1",
+       "toolName": "shell",
+       "inputJson": "{\"command\":\"echo one\"}"
+      }
+     ],
+     "stopReason": "tool_calls"
+    },
+    {
+     "role": "tool",
+     "content": [
+      {
+       "kind": "tool_result",
+       "toolUseId": "c1",
+       "resultText": "[exit code 0]\none\n"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "tool_use",
+       "toolUseId": "c1",
+       "toolName": "shell",
+       "inputJson": "{\"command\":\"exit 3\"}"
+      }
+     ],
+     "stopReason": "tool_calls"
+    },
+    {
+     "role": "tool",
+     "content": [
+      {
+       "kind": "tool_result",
+       "toolUseId": "c1",
+       "resultText": "not this",
+       "isError": true
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "a steer"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "text",
+       "text": "Fine."
+      }
+     ],
+     "stopReason": "stop"
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "look"
+      },
+      {
+       "kind": "image",
+       "images": [
+        {
+         "path": "/home/me/.gohome/sessions/gomii-test-1594979461-e129d3/2026-12-24-egjwritw-images/b6414b8e614d93fb.png",
+         "mediaType": "image/png",
+         "width": 8,
+         "height": 6,
+         "source": "/home/me/picture.png"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "text",
+       "text": "A picture."
+      }
+     ],
+     "stopReason": "stop"
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "delegate"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "tool_use",
+       "toolUseId": "s1",
+       "toolName": "subagent",
+       "inputJson": "{\"task\":\"look around\"}"
+      }
+     ],
+     "stopReason": "tool_calls"
+    },
+    {
+     "role": "tool",
+     "content": [
+      {
+       "kind": "tool_result",
+       "toolUseId": "s1",
+       "resultText": "The child is done.\n\n[subagent egjwritw-sub-1. To continue it, call subagent with resume_id=\"egjwritw-sub-1\" and a new task.]"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "text",
+       "text": "All done."
+      }
+     ],
+     "stopReason": "stop"
+    }
+   ],
+   "subagents": [
+    {
+     "id": "egjwritw-sub-1",
+     "parentToolUseIDs": [
+      "s1"
+     ],
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "kind": "text",
+         "text": "look around"
+        }
+       ]
+      },
+      {
+       "role": "assistant",
+       "content": [
+        {
+         "kind": "tool_use",
+         "toolUseId": "c3",
+         "toolName": "shell",
+         "inputJson": "{\"command\":\"echo child\"}"
+        }
+       ],
+       "stopReason": "tool_calls"
+      },
+      {
+       "role": "tool",
+       "content": [
+        {
+         "kind": "tool_result",
+         "toolUseId": "c3",
+         "resultText": "[exit code 0]\nchild\n"
+        }
+       ]
+      },
+      {
+       "role": "assistant",
+       "content": [
+        {
+         "kind": "text",
+         "text": "The child is done."
+        }
+       ],
+       "stopReason": "stop"
+      }
+     ]
+    }
+   ],
+   "lastEvent": "FHQR4Q6K-86",
+   "app": {
+    "type": "state",
+    "process": "idle",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {}
+   },
+   "appEvent": "FHQR4Q6K-87",
+   "nextMode": ""
+  }
+ },
+ {
+  "name": "a cancelled message",
+  "before": {
+   "id": "egjwritw",
+   "cwd": "/home/me/project",
+   "model": "main",
+   "state": "open",
+   "usage": {
+    "inputTokens": 900,
+    "outputTokens": 20
+   },
+   "messages": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "first"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "thinking",
+       "text": "What to say?"
+      },
+      {
+       "kind": "text",
+       "text": "Hello **you**."
+      }
+     ],
+     "stopReason": "stop"
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "work"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "text",
+       "text": "I look at it."
+      },
+      {
+       "kind": "tool_use",
+       "toolUseId": "c1",
+       "toolName": "shell",
+       "inputJson": "{\"command\":\"echo one\"}"
+      }
+     ],
+     "stopReason": "tool_calls"
+    },
+    {
+     "role": "tool",
+     "content": [
+      {
+       "kind": "tool_result",
+       "toolUseId": "c1",
+       "resultText": "[exit code 0]\none\n"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "tool_use",
+       "toolUseId": "c1",
+       "toolName": "shell",
+       "inputJson": "{\"command\":\"exit 3\"}"
+      }
+     ],
+     "stopReason": "tool_calls"
+    },
+    {
+     "role": "tool",
+     "content": [
+      {
+       "kind": "tool_result",
+       "toolUseId": "c1",
+       "resultText": "not this",
+       "isError": true
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "a steer"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "text",
+       "text": "Fine."
+      }
+     ],
+     "stopReason": "stop"
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "look"
+      },
+      {
+       "kind": "image",
+       "images": [
+        {
+         "path": "/home/me/.gohome/sessions/gomii-test-1594979461-e129d3/2026-12-24-egjwritw-images/b6414b8e614d93fb.png",
+         "mediaType": "image/png",
+         "width": 8,
+         "height": 6,
+         "source": "/home/me/picture.png"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "text",
+       "text": "A picture."
+      }
+     ],
+     "stopReason": "stop"
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "delegate"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "tool_use",
+       "toolUseId": "s1",
+       "toolName": "subagent",
+       "inputJson": "{\"task\":\"look around\"}"
+      }
+     ],
+     "stopReason": "tool_calls"
+    },
+    {
+     "role": "tool",
+     "content": [
+      {
+       "kind": "tool_result",
+       "toolUseId": "s1",
+       "resultText": "The child is done.\n\n[subagent egjwritw-sub-1. To continue it, call subagent with resume_id=\"egjwritw-sub-1\" and a new task.]"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "text",
+       "text": "All done."
+      }
+     ],
+     "stopReason": "stop"
+    }
+   ],
+   "subagents": [
+    {
+     "id": "egjwritw-sub-1",
+     "parentToolUseIDs": [
+      "s1"
+     ],
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "kind": "text",
+         "text": "look around"
+        }
+       ]
+      },
+      {
+       "role": "assistant",
+       "content": [
+        {
+         "kind": "tool_use",
+         "toolUseId": "c3",
+         "toolName": "shell",
+         "inputJson": "{\"command\":\"echo child\"}"
+        }
+       ],
+       "stopReason": "tool_calls"
+      },
+      {
+       "role": "tool",
+       "content": [
+        {
+         "kind": "tool_result",
+         "toolUseId": "c3",
+         "resultText": "[exit code 0]\nchild\n"
+        }
+       ]
+      },
+      {
+       "role": "assistant",
+       "content": [
+        {
+         "kind": "text",
+         "text": "The child is done."
+        }
+       ],
+       "stopReason": "stop"
+      }
+     ]
+    }
+   ],
+   "lastEvent": "FHQR4Q6K-86",
+   "app": {
+    "type": "state",
+    "process": "idle",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {}
+   },
+   "appEvent": "FHQR4Q6K-87",
+   "nextMode": ""
+  },
+  "events": [
+   {
+    "type": "state",
+    "process": "idle",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {}
+   },
+   {
+    "session": "egjwritw",
+    "text": "wrong",
+    "type": "user_message"
+   },
+   {
+    "type": "state",
+    "process": "running",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {}
+   },
+   {
+    "kind": "sending",
+    "sessionID": "egjwritw"
+   },
+   {
+    "kind": "rewound",
+    "sessionID": "egjwritw",
+    "rewoundText": "wrong"
+   },
+   {
+    "type": "state",
+    "process": "running",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {
+     "egjwritw": "wrong"
+    }
+   },
+   {
+    "kind": "turn_done",
+    "sessionID": "egjwritw",
+    "stopReason": "cancelled"
+   },
+   {
+    "kind": "run_done",
+    "sessionID": "egjwritw"
+   },
+   {
+    "type": "run_end",
+    "session_id": "egjwritw",
+    "outcome": "cancelled"
+   },
+   {
+    "type": "state",
+    "process": "running",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {
+     "egjwritw": "wrong"
+    }
+   }
+  ],
+  "after": {
+   "id": "egjwritw",
+   "cwd": "/home/me/project",
+   "model": "main",
+   "state": "open",
+   "usage": {
+    "inputTokens": 900,
+    "outputTokens": 20
+   },
+   "messages": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "first"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "thinking",
+       "text": "What to say?"
+      },
+      {
+       "kind": "text",
+       "text": "Hello **you**."
+      }
+     ],
+     "stopReason": "stop"
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "work"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "text",
+       "text": "I look at it."
+      },
+      {
+       "kind": "tool_use",
+       "toolUseId": "c1",
+       "toolName": "shell",
+       "inputJson": "{\"command\":\"echo one\"}"
+      }
+     ],
+     "stopReason": "tool_calls"
+    },
+    {
+     "role": "tool",
+     "content": [
+      {
+       "kind": "tool_result",
+       "toolUseId": "c1",
+       "resultText": "[exit code 0]\none\n"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "tool_use",
+       "toolUseId": "c1",
+       "toolName": "shell",
+       "inputJson": "{\"command\":\"exit 3\"}"
+      }
+     ],
+     "stopReason": "tool_calls"
+    },
+    {
+     "role": "tool",
+     "content": [
+      {
+       "kind": "tool_result",
+       "toolUseId": "c1",
+       "resultText": "not this",
+       "isError": true
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "a steer"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "text",
+       "text": "Fine."
+      }
+     ],
+     "stopReason": "stop"
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "look"
+      },
+      {
+       "kind": "image",
+       "images": [
+        {
+         "path": "/home/me/.gohome/sessions/gomii-test-1594979461-e129d3/2026-12-24-egjwritw-images/b6414b8e614d93fb.png",
+         "mediaType": "image/png",
+         "width": 8,
+         "height": 6,
+         "source": "/home/me/picture.png"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "text",
+       "text": "A picture."
+      }
+     ],
+     "stopReason": "stop"
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "delegate"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "tool_use",
+       "toolUseId": "s1",
+       "toolName": "subagent",
+       "inputJson": "{\"task\":\"look around\"}"
+      }
+     ],
+     "stopReason": "tool_calls"
+    },
+    {
+     "role": "tool",
+     "content": [
+      {
+       "kind": "tool_result",
+       "toolUseId": "s1",
+       "resultText": "The child is done.\n\n[subagent egjwritw-sub-1. To continue it, call subagent with resume_id=\"egjwritw-sub-1\" and a new task.]"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "text",
+       "text": "All done."
+      }
+     ],
+     "stopReason": "stop"
+    }
+   ],
+   "subagents": [
+    {
+     "id": "egjwritw-sub-1",
+     "parentToolUseIDs": [
+      "s1"
+     ],
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "kind": "text",
+         "text": "look around"
+        }
+       ]
+      },
+      {
+       "role": "assistant",
+       "content": [
+        {
+         "kind": "tool_use",
+         "toolUseId": "c3",
+         "toolName": "shell",
+         "inputJson": "{\"command\":\"echo child\"}"
+        }
+       ],
+       "stopReason": "tool_calls"
+      },
+      {
+       "role": "tool",
+       "content": [
+        {
+         "kind": "tool_result",
+         "toolUseId": "c3",
+         "resultText": "[exit code 0]\nchild\n"
+        }
+       ]
+      },
+      {
+       "role": "assistant",
+       "content": [
+        {
+         "kind": "text",
+         "text": "The child is done."
+        }
+       ],
+       "stopReason": "stop"
+      }
+     ]
+    }
+   ],
+   "lastEvent": "FHQR4Q6K-96",
+   "app": {
+    "type": "state",
+    "process": "idle",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {
+     "egjwritw": "wrong"
+    }
+   },
+   "appEvent": "FHQR4Q6K-97",
+   "nextMode": ""
+  }
+ },
+ {
+  "name": "deny and stop",
+  "before": {
+   "id": "egjwritw",
+   "cwd": "/home/me/project",
+   "model": "main",
+   "state": "open",
+   "usage": {
+    "inputTokens": 900,
+    "outputTokens": 20
+   },
+   "messages": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "first"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "thinking",
+       "text": "What to say?"
+      },
+      {
+       "kind": "text",
+       "text": "Hello **you**."
+      }
+     ],
+     "stopReason": "stop"
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "work"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "text",
+       "text": "I look at it."
+      },
+      {
+       "kind": "tool_use",
+       "toolUseId": "c1",
+       "toolName": "shell",
+       "inputJson": "{\"command\":\"echo one\"}"
+      }
+     ],
+     "stopReason": "tool_calls"
+    },
+    {
+     "role": "tool",
+     "content": [
+      {
+       "kind": "tool_result",
+       "toolUseId": "c1",
+       "resultText": "[exit code 0]\none\n"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "tool_use",
+       "toolUseId": "c1",
+       "toolName": "shell",
+       "inputJson": "{\"command\":\"exit 3\"}"
+      }
+     ],
+     "stopReason": "tool_calls"
+    },
+    {
+     "role": "tool",
+     "content": [
+      {
+       "kind": "tool_result",
+       "toolUseId": "c1",
+       "resultText": "not this",
+       "isError": true
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "a steer"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "text",
+       "text": "Fine."
+      }
+     ],
+     "stopReason": "stop"
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "look"
+      },
+      {
+       "kind": "image",
+       "images": [
+        {
+         "path": "/home/me/.gohome/sessions/gomii-test-1594979461-e129d3/2026-12-24-egjwritw-images/b6414b8e614d93fb.png",
+         "mediaType": "image/png",
+         "width": 8,
+         "height": 6,
+         "source": "/home/me/picture.png"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "text",
+       "text": "A picture."
+      }
+     ],
+     "stopReason": "stop"
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "delegate"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "tool_use",
+       "toolUseId": "s1",
+       "toolName": "subagent",
+       "inputJson": "{\"task\":\"look around\"}"
+      }
+     ],
+     "stopReason": "tool_calls"
+    },
+    {
+     "role": "tool",
+     "content": [
+      {
+       "kind": "tool_result",
+       "toolUseId": "s1",
+       "resultText": "The child is done.\n\n[subagent egjwritw-sub-1. To continue it, call subagent with resume_id=\"egjwritw-sub-1\" and a new task.]"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "text",
+       "text": "All done."
+      }
+     ],
+     "stopReason": "stop"
+    }
+   ],
+   "subagents": [
+    {
+     "id": "egjwritw-sub-1",
+     "parentToolUseIDs": [
+      "s1"
+     ],
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "kind": "text",
+         "text": "look around"
+        }
+       ]
+      },
+      {
+       "role": "assistant",
+       "content": [
+        {
+         "kind": "tool_use",
+         "toolUseId": "c3",
+         "toolName": "shell",
+         "inputJson": "{\"command\":\"echo child\"}"
+        }
+       ],
+       "stopReason": "tool_calls"
+      },
+      {
+       "role": "tool",
+       "content": [
+        {
+         "kind": "tool_result",
+         "toolUseId": "c3",
+         "resultText": "[exit code 0]\nchild\n"
+        }
+       ]
+      },
+      {
+       "role": "assistant",
+       "content": [
+        {
+         "kind": "text",
+         "text": "The child is done."
+        }
+       ],
+       "stopReason": "stop"
+      }
+     ]
+    }
+   ],
+   "lastEvent": "FHQR4Q6K-96",
+   "app": {
+    "type": "state",
+    "process": "idle",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {
+     "egjwritw": "wrong"
+    }
+   },
+   "appEvent": "FHQR4Q6K-97",
+   "nextMode": ""
+  },
+  "events": [
+   {
+    "type": "state",
+    "process": "idle",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {
+     "egjwritw": "wrong"
+    }
+   },
+   {
+    "session": "egjwritw",
+    "text": "go",
+    "type": "user_message"
+   },
+   {
+    "type": "state",
+    "process": "running",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {
+     "egjwritw": "wrong"
+    }
+   },
+   {
+    "kind": "sending",
+    "sessionID": "egjwritw"
+   },
+   {
+    "kind": "tool_call_done",
+    "sessionID": "egjwritw",
+    "toolCallID": "c4",
+    "toolName": "shell",
+    "inputJSON": "{\"command\":\"echo x\"}"
+   },
+   {
+    "kind": "usage_updated",
+    "sessionID": "egjwritw",
+    "usage": {
+     "inputTokens": 900,
+     "outputTokens": 20
+    }
+   },
+   {
+    "kind": "turn_done",
+    "sessionID": "egjwritw",
+    "stopReason": "tool_calls",
+    "turnStats": {
+     "outputTokens": 20,
+     "inputTokens": 900,
+     "cacheReadTokens": 0,
+     "cacheWriteTokens": 0,
+     "elapsed": 402334
+    }
+   },
+   {
+    "type": "state",
+    "process": "waiting",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "prompt": {
+     "id": "1-5",
+     "session": "egjwritw",
+     "request": {
+      "type": "approval_request",
+      "id": "c4",
+      "session_id": "egjwritw",
+      "tool": "shell",
+      "summary": "echo x",
+      "input": {
+       "command": "echo x"
+      },
+      "needs_sudo_password": false,
+      "password_only": false,
+      "auto_reason": "",
+      "auto_error": "",
+      "dir": "",
+      "suggested_pattern": "^echo x",
+      "can_allow_always": true
+     }
+    },
+    "steers": {},
+    "queue": {},
+    "returned": {
+     "egjwritw": "wrong"
+    }
+   },
+   {
+    "type": "state",
+    "process": "running",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {
+     "egjwritw": "wrong"
+    }
+   },
+   {
+    "kind": "tool_result",
+    "sessionID": "egjwritw",
+    "toolCallID": "c4",
+    "result": {
+     "toolUseID": "c4",
+     "content": "Tool call denied by user.",
+     "isError": true
+    }
+   },
+   {
+    "kind": "tool_denied",
+    "sessionID": "egjwritw"
+   },
+   {
+    "kind": "run_done",
+    "sessionID": "egjwritw"
+   },
+   {
+    "type": "run_end",
+    "session_id": "egjwritw",
+    "outcome": "denied"
+   },
+   {
+    "type": "state",
+    "process": "running",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {
+     "egjwritw": "wrong"
+    }
+   }
+  ],
+  "after": {
+   "id": "egjwritw",
+   "cwd": "/home/me/project",
+   "model": "main",
+   "state": "open",
+   "usage": {
+    "inputTokens": 900,
+    "outputTokens": 20
+   },
+   "messages": [
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "first"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "thinking",
+       "text": "What to say?"
+      },
+      {
+       "kind": "text",
+       "text": "Hello **you**."
+      }
+     ],
+     "stopReason": "stop"
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "work"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "text",
+       "text": "I look at it."
+      },
+      {
+       "kind": "tool_use",
+       "toolUseId": "c1",
+       "toolName": "shell",
+       "inputJson": "{\"command\":\"echo one\"}"
+      }
+     ],
+     "stopReason": "tool_calls"
+    },
+    {
+     "role": "tool",
+     "content": [
+      {
+       "kind": "tool_result",
+       "toolUseId": "c1",
+       "resultText": "[exit code 0]\none\n"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "tool_use",
+       "toolUseId": "c1",
+       "toolName": "shell",
+       "inputJson": "{\"command\":\"exit 3\"}"
+      }
+     ],
+     "stopReason": "tool_calls"
+    },
+    {
+     "role": "tool",
+     "content": [
+      {
+       "kind": "tool_result",
+       "toolUseId": "c1",
+       "resultText": "not this",
+       "isError": true
+      }
+     ]
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "a steer"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "text",
+       "text": "Fine."
+      }
+     ],
+     "stopReason": "stop"
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "look"
+      },
+      {
+       "kind": "image",
+       "images": [
+        {
+         "path": "/home/me/.gohome/sessions/gomii-test-1594979461-e129d3/2026-12-24-egjwritw-images/b6414b8e614d93fb.png",
+         "mediaType": "image/png",
+         "width": 8,
+         "height": 6,
+         "source": "/home/me/picture.png"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "text",
+       "text": "A picture."
+      }
+     ],
+     "stopReason": "stop"
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "delegate"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "tool_use",
+       "toolUseId": "s1",
+       "toolName": "subagent",
+       "inputJson": "{\"task\":\"look around\"}"
+      }
+     ],
+     "stopReason": "tool_calls"
+    },
+    {
+     "role": "tool",
+     "content": [
+      {
+       "kind": "tool_result",
+       "toolUseId": "s1",
+       "resultText": "The child is done.\n\n[subagent egjwritw-sub-1. To continue it, call subagent with resume_id=\"egjwritw-sub-1\" and a new task.]"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "text",
+       "text": "All done."
+      }
+     ],
+     "stopReason": "stop"
+    },
+    {
+     "role": "user",
+     "content": [
+      {
+       "kind": "text",
+       "text": "go"
+      }
+     ]
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "kind": "tool_use",
+       "toolUseId": "c4",
+       "toolName": "shell",
+       "inputJson": "{\"command\":\"echo x\"}"
+      }
+     ],
+     "stopReason": "tool_calls"
+    },
+    {
+     "role": "tool",
+     "content": [
+      {
+       "kind": "tool_result",
+       "toolUseId": "c4",
+       "resultText": "Tool call denied by user.",
+       "isError": true
+      }
+     ]
+    }
+   ],
+   "subagents": [
+    {
+     "id": "egjwritw-sub-1",
+     "parentToolUseIDs": [
+      "s1"
+     ],
+     "messages": [
+      {
+       "role": "user",
+       "content": [
+        {
+         "kind": "text",
+         "text": "look around"
+        }
+       ]
+      },
+      {
+       "role": "assistant",
+       "content": [
+        {
+         "kind": "tool_use",
+         "toolUseId": "c3",
+         "toolName": "shell",
+         "inputJson": "{\"command\":\"echo child\"}"
+        }
+       ],
+       "stopReason": "tool_calls"
+      },
+      {
+       "role": "tool",
+       "content": [
+        {
+         "kind": "tool_result",
+         "toolUseId": "c3",
+         "resultText": "[exit code 0]\nchild\n"
+        }
+       ]
+      },
+      {
+       "role": "assistant",
+       "content": [
+        {
+         "kind": "text",
+         "text": "The child is done."
+        }
+       ],
+       "stopReason": "stop"
+      }
+     ]
+    }
+   ],
+   "lastEvent": "FHQR4Q6K-110",
+   "app": {
+    "type": "state",
+    "process": "idle",
+    "session": "egjwritw",
+    "model": "main",
+    "mode": "ask",
+    "contextWindow": 100000,
+    "steers": {},
+    "queue": {},
+    "returned": {
+     "egjwritw": "wrong"
+    }
+   },
+   "appEvent": "FHQR4Q6K-111",
+   "nextMode": ""
+  }
+ }
+]
