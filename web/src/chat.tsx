@@ -18,9 +18,11 @@ import {
 } from './api'
 import { Composer } from './composer'
 import { useConflict } from './conflict'
+import { Icon } from './icons'
 import { number, useLive } from './live'
 import { Failed, Loading, ModelPicker, ModePicker, Offline } from './parts'
 import { PromptSheet } from './prompt'
+import { Sheet } from './sheet'
 import { Exact, exact, Markdown } from './text'
 import { apply, fromSnapshot, tokens, type Chats, type Item, type Tool } from './transcript'
 
@@ -205,7 +207,7 @@ function Chat({ id, child, data, mine, elsewhere, settings, online }: ChatProps)
       </div>
 
       {open && (
-        <Settings close={() => setOpen(false)}>
+        <Sheet title="Session" close={() => setOpen(false)}>
           <ModelPicker
             models={project?.models ?? []}
             value={model}
@@ -215,17 +217,18 @@ function Chat({ id, child, data, mine, elsewhere, settings, online }: ChatProps)
           <p class="soft-text">A new model or a break of some minutes sets approvals back to Ask.</p>
           {error && <p class="error">{error}</p>}
           <button
-            class="soft"
+            class="line"
             disabled={running}
             onClick={() => {
               setOpen(false)
               attempt(() => conflict.run(() => act(id, 'compact')))
             }}
           >
+            <Icon name="compress" />
             Compact the conversation
           </button>
           <button
-            class="soft stop"
+            class="line stop"
             disabled={running || elsewhere}
             onClick={() => {
               if (confirm('Delete this session? You cannot get it back.')) {
@@ -236,24 +239,12 @@ function Chat({ id, child, data, mine, elsewhere, settings, online }: ChatProps)
               }
             }}
           >
+            <Icon name="trash" />
             Delete the session
           </button>
-        </Settings>
+        </Sheet>
       )}
     </main>
-  )
-}
-
-function Settings({ close, children }: { close(): void; children: preact.ComponentChildren }) {
-  const dialog = useRef<HTMLDialogElement>(null)
-  useEffect(() => dialog.current!.showModal(), [])
-  return (
-    <dialog ref={dialog} aria-label="Session settings" onClose={close} onClick={(e) => e.target === dialog.current && close()}>
-      <div class="settings">
-        {children}
-        <button onClick={close}>Close</button>
-      </div>
-    </dialog>
   )
 }
 

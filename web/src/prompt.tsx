@@ -33,7 +33,7 @@ export function PromptSheet({ prompt, subagent, https }: { prompt: Prompt; subag
   const r = prompt.request
   const off = !ready || busy
   return (
-    <section class="sheet" aria-label="Waiting for your answer">
+    <section class="prompt" aria-label="Waiting for your answer">
       <fieldset disabled={off}>
         {r.type === 'approval_request' ? (
           <Approval r={r} {...{ subagent, https, broad, answer }} />

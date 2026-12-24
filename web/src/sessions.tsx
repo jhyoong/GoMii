@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'preact/hooks'
-import { getProjects, getSessions, getState, logout, type Group, type Listed, type Projects, type State } from './api'
+import { getProjects, getSessions, getState, type Group, type Listed, type Projects, type State } from './api'
+import { IconButton } from './icons'
 import { number, useLive } from './live'
 import { exact } from './text'
 import { Failed, Loading, Offline } from './parts'
+import { AppSettings } from './settings'
 
 interface Data {
   app: State
@@ -15,7 +17,7 @@ const STEP = 20
 
 export function Sessions({ loggedOut }: { loggedOut(): void }) {
   const [limit, setLimit] = useState(STEP)
-  const [error, setError] = useState('')
+  const [open, setOpen] = useState(false)
   const live = useLive<Data>(
     'sessions-' + limit,
     async () => {
@@ -40,28 +42,17 @@ export function Sessions({ loggedOut }: { loggedOut(): void }) {
     return () => document.removeEventListener('visibilitychange', back)
   }, [live.reload])
 
-  async function leave() {
-    try {
-      await logout()
-      loggedOut()
-    } catch (e) {
-      setError((e as Error).message)
-    }
-  }
-
   if (live.failed) return <Failed error={live.failed} loggedOut={loggedOut} />
   return (
     <main class="page">
       {!live.online && <Offline />}
       <header>
         <h1>Sessions</h1>
-        <button class="quiet" onClick={leave}>
-          Log out
-        </button>
+        <IconButton icon="gear" label="Settings" onClick={() => setOpen(true)} />
       </header>
-      {(error || data?.app.error) && (
+      {data?.app.error && (
         <p class="error" role="alert">
-          {error || data?.app.error}
+          {data.app.error}
         </p>
       )}
       {!data && <Loading />}
@@ -100,6 +91,7 @@ export function Sessions({ loggedOut }: { loggedOut(): void }) {
           </section>
         )
       })}
+      {open && <AppSettings close={() => setOpen(false)} loggedOut={loggedOut} />}
     </main>
   )
 }
