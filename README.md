@@ -252,6 +252,7 @@ Do not get used to clicking through the browser's warning. You could then send y
 | Your own domain is not found at home only | Many routers block public names with a local address (DNS rebind protection). Allow your domain in the router |
 | `bind: can't assign requested address` | The computer does not have the address in `listen`. Tailscale may be off, or the address changed |
 | `bind: address already in use` | Another GoMii or program uses the port |
+| Vite: `http proxy error` with `ECONNREFUSED 127.0.0.1:8443` | Vite runs, but GoMii does not. Start it in a second terminal, see [Develop](#develop) |
 | `no password is set` | Run `gomii passwd` as the user that runs GoMii |
 | `json: unknown field` | A typing mistake in the name of a setting |
 | gohome is not found | Write its full path in `gohome` |
@@ -327,17 +328,22 @@ Use a password that you use nowhere else, and stop it when you are done.
    }
    ```
 
-3. Build GoMii for Linux, set a password, and start it:
+3. Build GoMii for Linux and set a password. The second command only sets the password and then exits:
 
    ```
    CGO_ENABLED=0 GOOS=linux go build -o ~/gomii-dev/gomii ./cmd/gomii
    docker run -it --rm -v ~/gomii-dev:/root --entrypoint /root/gomii jhyoong/gohome:latest passwd
+   ```
+
+4. Start GoMii, and keep this terminal open:
+
+   ```
    docker run -it --rm --init --name gomii-dev -p 127.0.0.1:8443:8443 \
      -v ~/gomii-dev:/root --entrypoint /root/gomii jhyoong/gohome:latest
    ```
 
-   Keep `127.0.0.1` in `-p`: only Vite needs to reach it. If a deployed GoMii listens on `0.0.0.0:8443`, stop that one first. One that listens on its Tailscale address can go on.
+   It is ready when it says `listening on http://0.0.0.0:8443`. Keep `127.0.0.1` in `-p`: only Vite needs to reach it. If a deployed GoMii listens on `0.0.0.0:8443`, stop that one first. One that listens on its Tailscale address can go on.
 
-4. Run `npm run dev` in `web`, and open `http://192.168.1.20:5173` on the phone. On an iPhone, add it to the Home Screen as usual. Chrome on Android may add only a shortcut, because this is not HTTPS.
+5. In a second terminal, run `npm run dev` in `web`. Then open `http://192.168.1.20:5173` on the phone. On an iPhone, add it to the Home Screen as usual. Chrome on Android may add only a shortcut, because this is not HTTPS.
 
 After a change in Go code, stop the container with Ctrl-C, then build and start it again. Sessions and the password stay in `~/gomii-dev`.
