@@ -1,9 +1,15 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { answerPrompt, ApiError, type Answer, type ApprovalRequest, type Prompt, type QuestionRequest } from './api'
-import { Exact } from './text'
+import { Icon } from './icons'
+import { Exact, exact } from './text'
 
 /** A tap that was meant for something else must not answer. */
 export const GUARD_MS = 500
+
+export function heading(tool: string, subagent: boolean): string {
+  if (tool === 'shell') return subagent ? 'Allow this shell command of a subagent?' : 'Allow this shell command?'
+  return subagent ? `Allow ${exact(tool)} for a subagent?` : `Allow ${exact(tool)}?`
+}
 
 export function PromptSheet({ prompt, subagent, https }: { prompt: Prompt; subagent: boolean; https: boolean }) {
   const [ready, setReady] = useState(false)
@@ -33,7 +39,7 @@ export function PromptSheet({ prompt, subagent, https }: { prompt: Prompt; subag
   const r = prompt.request
   const off = !ready || busy
   return (
-    <section class="sheet" aria-label="Waiting for your answer">
+    <section class="prompt" aria-label="Waiting for your answer">
       <fieldset disabled={off}>
         {r.type === 'approval_request' ? (
           <Approval r={r} {...{ subagent, https, broad, answer }} />
@@ -116,11 +122,7 @@ function Approval({ r, subagent, https, broad, answer }: ApprovalProps) {
 
   return (
     <>
-      <h2>
-        {subagent ? 'A subagent wants to use ' : 'Allow '}
-        <Exact text={r.tool} />
-        {'?'}
-      </h2>
+      <h2>{heading(r.tool, subagent)}</h2>
       <Call>
         <Input r={r} />
         {r.dir && (
@@ -130,7 +132,10 @@ function Approval({ r, subagent, https, broad, answer }: ApprovalProps) {
         )}
         {r.auto_reason && (
           <p>
-            The auto mode model flagged this: <q><Exact text={r.auto_reason} /></q>
+            The auto mode model flagged this:{' '}
+            <q>
+              <Exact text={r.auto_reason} />
+            </q>
           </p>
         )}
         {r.auto_error && (
@@ -155,7 +160,14 @@ function Approval({ r, subagent, https, broad, answer }: ApprovalProps) {
           {hasPattern ? (
             <label>
               {r.tool === 'shell' ? 'Always allow commands that match' : 'Always allow this host'}
-              <input class="code" autocapitalize="off" autocorrect="off" spellcheck={false} value={pattern} onInput={(e) => setPattern(e.currentTarget.value)} />
+              <input
+                class="code"
+                autocapitalize="off"
+                autocorrect="off"
+                spellcheck={false}
+                value={pattern}
+                onInput={(e) => setPattern(e.currentTarget.value)}
+              />
             </label>
           ) : (
             <p>This allows every later call of this tool in the project.</p>
@@ -191,29 +203,30 @@ function Approval({ r, subagent, https, broad, answer }: ApprovalProps) {
         </>
       )}
       {!more && (
-        <>
-          <div class="row">
-            <button type="button" class="soft" onClick={() => answer({ decision: 'deny' })}>
-              Deny
+        <div class="answers">
+          <button type="button" class="allow" disabled={noPassword} onClick={() => answer({ decision: 'allow', ...sudo })}>
+            <Icon name="check" />
+            Allow
+          </button>
+          {r.can_allow_always && (
+            <button type="button" class="always" onClick={() => setMore('always')}>
+              <Icon name="shield" />
+              Always allow
             </button>
-            <button type="button" disabled={noPassword} onClick={() => answer({ decision: 'allow', ...sudo })}>
-              Allow
-            </button>
-          </div>
-          <div class="row small">
-            {r.can_allow_always && (
-              <button type="button" class="quiet" onClick={() => setMore('always')}>
-                Always allow
-              </button>
-            )}
-            <button type="button" class="quiet" onClick={() => setMore('message')}>
-              Deny with a message
-            </button>
-            <button type="button" class="quiet stop" onClick={() => answer({ decision: 'deny_stop' })}>
-              Deny and stop
-            </button>
-          </div>
-        </>
+          )}
+          <button type="button" class="deny" onClick={() => answer({ decision: 'deny' })}>
+            <Icon name="cross" />
+            Deny
+          </button>
+          <button type="button" onClick={() => setMore('message')}>
+            <Icon name="message" />
+            Deny with a message
+          </button>
+          <button type="button" class="stop" onClick={() => answer({ decision: 'deny_stop' })}>
+            <Icon name="stop" />
+            Deny and stop
+          </button>
+        </div>
       )}
     </>
   )
@@ -242,7 +255,8 @@ function Questions({ r, subagent, answer }: { r: QuestionRequest; subagent: bool
       {r.questions.length > 1 && (
         <div class="tabs" role="tablist">
           {r.questions.map((x, n) => (
-            <button type="button" role="tab" aria-selected={n === at} class={given(n) ? 'given' : ''} onClick={() => setAt(n)}>
+            <button type="button" role="tab" aria-selected={n === at} onClick={() => setAt(n)}>
+              {given(n) && <Icon name="check" label="Answered" />}
               <Exact text={x.label || String(n + 1)} />
             </button>
           ))}
@@ -285,7 +299,7 @@ function Questions({ r, subagent, answer }: { r: QuestionRequest; subagent: bool
         </label>
       </Call>
       <div class="row">
-        <button type="button" class="quiet stop" onClick={() => answer({ decision: 'deny_stop' })}>
+        <button type="button" class="soft stop" onClick={() => answer({ decision: 'deny_stop' })}>
           Stop the run
         </button>
         {last ? (

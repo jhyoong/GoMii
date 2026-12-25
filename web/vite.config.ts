@@ -1,9 +1,10 @@
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
   build: {
     assetsInlineLimit: 0, // the Content-Security-Policy allows no data: URLs
   },
+  test: { css: true }, // theme.test.ts reads theme.css
   server: {
     host: '0.0.0.0',
     // `npm run dev` with a GoMii that has no certificate. The Host header stays

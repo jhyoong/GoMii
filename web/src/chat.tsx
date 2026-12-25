@@ -1,28 +1,27 @@
-import { memo } from 'preact/compat'
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks'
 import {
   act,
   deleteSession,
-  editQueue,
   getProjects,
   getSession,
-  imageURL,
   sendMessage,
   setSession,
   takeReturned,
   type Mode,
   type Projects,
-  type Queued,
   type Snapshot,
   type State,
 } from './api'
-import { Composer } from './composer'
+import { Composer, sendWords } from './composer'
 import { useConflict } from './conflict'
+import { Icon, IconButton, Ring } from './icons'
+import { ItemView, Pending } from './items'
 import { number, useLive } from './live'
-import { Failed, Loading, ModelPicker, ModePicker, Offline } from './parts'
+import { Back, Failed, Loading, ModelPicker, modeName, ModePicker, Offline } from './parts'
 import { PromptSheet } from './prompt'
-import { Exact, exact, Markdown } from './text'
-import { apply, fromSnapshot, tokens, type Chats, type Item, type Tool } from './transcript'
+import { Sheet } from './sheet'
+import { exact } from './text'
+import { apply, fromSnapshot, tokens, type Chats, type Item } from './transcript'
 
 interface Data {
   s: Snapshot
@@ -95,13 +94,18 @@ function Chat({ id, child, data, mine, elsewhere, settings, online }: ChatProps)
   const full = room ? Math.round((tokens(chats[id].usage) / room) * 100) : undefined
   const queue = app.queue[id] ?? []
   const childRuns =
-    running && !!child && Object.values(chats).some((c) => c.items.some((i) => i.kind === 'tool' && i.child === child && i.result === undefined))
+    running &&
+    !!child &&
+    Object.values(chats).some((c) => c.items.some((i) => i.kind === 'tool' && i.child === child && i.result === undefined))
 
   // The text of a cancelled message. The first browser that asks gets it.
   const waiting = !!app.returned[id]
   useEffect(() => {
     if (!waiting || child || elsewhere || document.visibilityState !== 'visible') return
-    takeReturned(id).then((text) => text && setReturned(text), () => {})
+    takeReturned(id).then(
+      (text) => text && setReturned(text),
+      () => {},
+    )
   }, [waiting, child, elsewhere])
 
   async function attempt(work: () => Promise<unknown>) {
@@ -118,15 +122,15 @@ function Chat({ id, child, data, mine, elsewhere, settings, online }: ChatProps)
 
   return (
     <main class="chat">
-      {!online && <Offline />}
-      <header>
-        <a class="back" href={child ? '#/s/' + encodeURIComponent(id) : '#/'}>
-          {child ? 'Main chat' : 'Sessions'}
-        </a>
+      <header class="bar">
+        {child ? <Back href={'#/s/' + encodeURIComponent(id)} label="Main chat" /> : <Back href="#/" label="Sessions" />}
         <h1>{title}</h1>
+        {!child && <IconButton icon="tune" label="Session settings" onClick={() => setOpen(true)} />}
       </header>
+      {!online && <Offline />}
       {app.prompt && !mine && (
-        <a class="tie" href={'#/s/' + encodeURIComponent(app.session!)}>
+        <a class="waiting other" href={'#/s/' + encodeURIComponent(app.session!)}>
+          <Icon name="clock" />
           Another session waits for you. Open it.
         </a>
       )}
@@ -163,7 +167,8 @@ function Chat({ id, child, data, mine, elsewhere, settings, online }: ChatProps)
         ) : child && !childRuns ? null : (
           <>
             {!mine && s.state === 'parked' && (
-              <div class="tie">
+              <div class="waiting">
+                <Icon name="clock" />
                 <p>A call waits for your answer.</p>
                 <button onClick={() => attempt(() => conflict.run(() => act(id, 'open')))}>Continue</button>
               </div>
@@ -173,8 +178,7 @@ function Chat({ id, child, data, mine, elsewhere, settings, online }: ChatProps)
               draft={child ?? id}
               project={s.project}
               skills={[...((mine && app.skills) || []), ...(child ? [] : [{ name: 'compact', description: '' }])]}
-              label={!running ? (queue.length ? 'Send all' : 'Send') : app.steers[child ?? id] ? 'Queue' : 'Steer'}
-              placeholder={child ? 'Message for the subagent' : running ? 'Message for the run' : 'Message'}
+              {...sendWords({ running, child: !!child, steer: !!app.steers[child ?? id], queued: queue.length > 0 })}
               images={!child}
               canBeEmpty={!running && queue.length > 0}
               insert={returned}
@@ -187,45 +191,48 @@ function Chat({ id, child, data, mine, elsewhere, settings, online }: ChatProps)
                 })
               }
             >
-              {running && (
-                <button type="button" class="soft stop" onClick={() => attempt(() => act(id, 'stop'))}>
-                  Stop
-                </button>
+              {!child && (
+                <div class="chips">
+                  <Chip open={() => setOpen(true)} label={'Model: ' + model} name="model">
+                    {model}
+                  </Chip>
+                  <Chip open={() => setOpen(true)} label={'Approvals: ' + modeName(mode)} name={mode}>
+                    <Icon name="shield" />
+                    {modeName(mode)}
+                  </Chip>
+                  {full !== undefined && (
+                    <Chip open={() => setOpen(true)} label={`Context ${full}% full`} name="context">
+                      <Ring full={full} />
+                      {full}%
+                    </Chip>
+                  )}
+                </div>
               )}
+              {running && <IconButton icon="stop" label="Stop" class="stop" onClick={() => attempt(() => act(id, 'stop'))} />}
             </Composer>
           </>
-        )}
-        {!child && (
-          <button class="status" onClick={() => setOpen(true)}>
-            <span>{model}</span>
-            <span class={mode === 'yolo' ? 'danger' : ''}>{mode}</span>
-            {full !== undefined && <span>{full}% full</span>}
-          </button>
         )}
       </div>
 
       {open && (
-        <Settings close={() => setOpen(false)}>
-          <ModelPicker
-            models={project?.models ?? []}
-            value={model}
-            change={(m) => attempt(() => setSession(id, { model: m }))}
-          />
+        <Sheet title="Session" close={() => setOpen(false)}>
+          <ModelPicker models={project?.models ?? []} value={model} change={(m) => attempt(() => setSession(id, { model: m }))} />
           <ModePicker value={mode} yolo={!!settings?.allowYolo} change={(m) => attempt(() => setSession(id, { mode: m }))} />
           <p class="soft-text">A new model or a break of some minutes sets approvals back to Ask.</p>
           {error && <p class="error">{error}</p>}
           <button
-            class="soft"
+            class="line"
             disabled={running}
             onClick={() => {
               setOpen(false)
               attempt(() => conflict.run(() => act(id, 'compact')))
             }}
           >
+            <Icon name="compress" />
             Compact the conversation
           </button>
           <button
-            class="soft stop"
+            class="line stop"
             disabled={running || elsewhere}
             onClick={() => {
               if (confirm('Delete this session? You cannot get it back.')) {
@@ -236,26 +243,21 @@ function Chat({ id, child, data, mine, elsewhere, settings, online }: ChatProps)
               }
             }}
           >
+            <Icon name="trash" />
             Delete the session
           </button>
-        </Settings>
+        </Sheet>
       )}
     </main>
   )
 }
 
-function Settings({ close, children }: { close(): void; children: preact.ComponentChildren }) {
-  const dialog = useRef<HTMLDialogElement>(null)
-  useEffect(() => dialog.current!.showModal(), [])
-  return (
-    <dialog ref={dialog} aria-label="Session settings" onClose={close} onClick={(e) => e.target === dialog.current && close()}>
-      <div class="settings">
-        {children}
-        <button onClick={close}>Close</button>
-      </div>
-    </dialog>
-  )
-}
+/** Shows a setting of the session and opens them all. */
+const Chip = ({ open, label, name, children }: { open(): void; label: string; name: string; children: preact.ComponentChildren }) => (
+  <button type="button" class={'chip ' + name} aria-label={label} title={label} onClick={open}>
+    <span>{children}</span>
+  </button>
+)
 
 /** Scrolls with the text while the user is at the end. */
 function Timeline(p: { id: string; items: Item[]; live: boolean; children: preact.ComponentChildren }) {
@@ -300,146 +302,5 @@ function Timeline(p: { id: string; items: Item[]; live: boolean; children: preac
       ))}
       {p.children}
     </div>
-  )
-}
-
-const ItemView = memo(({ item, session, live }: { item: Item; session: string; live: boolean }) => {
-  switch (item.kind) {
-    case 'user':
-      return (
-        <div class="user">
-          {item.skills.map((s) => (
-            <p class="soft-text">Skill: {exact(s)}</p>
-          ))}
-          <p>{item.text}</p>
-          <Pictures images={item.images} session={session} />
-        </div>
-      )
-    case 'text':
-      return <Markdown text={item.text} />
-    case 'thinking':
-      return (
-        <details class="thinking">
-          <summary>Thinking</summary>
-          <p>{item.text}</p>
-        </details>
-      )
-    case 'note':
-      return <p class={item.bad ? 'error' : 'soft-text'}>{exact(item.text)}</p>
-    case 'tool':
-      return <ToolView tool={item} session={session} live={live} />
-  }
-})
-
-const Pictures = ({ images, session }: { images: { path: string; width: number; height: number }[]; session: string }) => (
-  <>
-    {images.map((i) => (
-      <a href={imageURL(session, i)} target="_blank" rel="noopener">
-        <img src={imageURL(session, i)} width={i.width} height={i.height} loading="lazy" alt="Picture" />
-      </a>
-    ))}
-  </>
-)
-
-/** The fields of a call, or undefined when its input is not an object. */
-function fields(input: string): [string, unknown][] | undefined {
-  try {
-    const v = JSON.parse(input)
-    return v && typeof v === 'object' ? Object.entries(v) : undefined
-  } catch {
-    return undefined
-  }
-}
-
-function ToolView({ tool, session, live }: { tool: Tool; session: string; live: boolean }) {
-  const all = fields(tool.input)
-  const main = all?.find(([name]) => ['command', 'path', 'url', 'query', 'task', 'pattern'].includes(name))
-  const questions = all?.find(([name]) => name === 'questions')?.[1]
-  const asked = Array.isArray(questions) ? questions[0]?.question : undefined
-  const line = [main?.[1], asked].find((v) => typeof v === 'string') ?? tool.input
-  const state =
-    tool.result !== undefined ? (tool.failed ? 'failed' : 'done') : !live ? 'did not run' : tool.started ? 'running' : 'next'
-  return (
-    <details class="tool">
-      <summary>
-        <span class={'state ' + state.replaceAll(' ', '-')} role="img" aria-label={state} />
-        <strong>{exact(tool.name)}</strong> <span class="line">{exact(line.slice(0, 200))}</span>
-      </summary>
-      {tool.child && (
-        <a class="button soft" href={`#/s/${encodeURIComponent(session)}/${encodeURIComponent(tool.child)}`}>
-          Open the subagent
-        </a>
-      )}
-      {(all ?? [['input', tool.input] as [string, unknown]]).map(([name, value]) => (
-        <>
-          <p class="soft-text">{exact(name)}</p>
-          <pre>
-            <Exact text={typeof value === 'string' ? value : JSON.stringify(value, null, 2)} />
-          </pre>
-        </>
-      ))}
-      {tool.result !== undefined && (
-        <>
-          <p class="soft-text">result</p>
-          <pre>
-            <Exact text={tool.result || 'Nothing'} />
-          </pre>
-        </>
-      )}
-      <Pictures images={tool.images} session={session} />
-    </details>
-  )
-}
-
-/** What the model has not read yet. */
-function Pending({ steer, queue, running, session }: { steer?: string; queue: Queued[]; running: boolean; session: string }) {
-  const [editing, setEditing] = useState<string>()
-  const [text, setText] = useState('')
-  const put = (messages: Queued[]) => {
-    setEditing(undefined)
-    editQueue(session, messages).catch(() => {}) // the queue stays as it is shown
-  }
-  return (
-    <>
-      {steer && (
-        <div class="user pending">
-          <p>{steer}</p>
-          <p class="soft-text">The agent reads this after its current step.</p>
-        </div>
-      )}
-      {queue.map((q) => (
-        <div class="user pending" key={q.id}>
-          {editing === q.id ? (
-            <textarea rows={3} aria-label="Queued message" value={text} onInput={(e) => setText(e.currentTarget.value)} />
-          ) : (
-            <p>
-              {q.text}
-              {q.images?.length ? ` (${q.images.length} pictures)` : ''}
-            </p>
-          )}
-          <p class="soft-text">{running ? 'Goes out when the run is done.' : 'Not sent. Goes out with your next message.'}</p>
-          <div class="row small">
-            {editing === q.id ? (
-              <button class="quiet" onClick={() => put(queue.map((x) => (x.id === q.id ? { ...x, text } : x)))}>
-                Save
-              </button>
-            ) : (
-              <button
-                class="quiet"
-                onClick={() => {
-                  setEditing(q.id)
-                  setText(q.text)
-                }}
-              >
-                Edit
-              </button>
-            )}
-            <button class="quiet stop" onClick={() => put(queue.filter((x) => x.id !== q.id))}>
-              Remove
-            </button>
-          </div>
-        </div>
-      ))}
-    </>
   )
 }

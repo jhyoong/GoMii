@@ -21,13 +21,14 @@ export function Login({ done }: { done: () => void }) {
 
   return (
     <main class="login">
-      <form class="bag" onSubmit={submit}>
-        <svg class="knot" viewBox="0 0 160 84" aria-hidden="true">
-          <path d="M66 84C70 72 68 66 62 60 36 54 14 34 14 12 14 2 24 0 30 8c10 16 28 28 50 32 22-4 40-16 50-32 6-8 16-6 16 4 0 22-22 42-48 48-6 6-8 12-4 24Z" />
-          <path class="tie" d="M61 59h38" />
+      <form onSubmit={submit}>
+        <svg class="bag" viewBox="0 0 600 780" aria-hidden="true">
+          <path d="M279 128C284 112 281 104 274 97 241 90 214 65 214 37 214 25 226 22 234 32 246 52 269 67 296 72h8C331 67 354 52 366 32 374 22 386 25 386 37 386 65 359 90 326 97 319 104 316 112 321 128 334 168 420 176 470 236 530 308 548 420 548 540V3000H52V540C52 420 70 308 130 236 180 176 266 168 279 128Z" />
+          <path class="folds" d="M286 134c-8 36-46 52-78 80M296 138c-2 34-20 58-40 84M306 138c4 30 26 50 50 78M314 134c12 32 48 48 76 72" />
+          <path class="tie" d="M277 98h46" />
         </svg>
         <h1>GoMii</h1>
-        <p>Your gohome sessions, on your phone.</p>
+        <p>Your gohome sessions</p>
         <input type="text" name="username" autocomplete="username" value="gomii" hidden />
         <label for="password">Password</label>
         <input

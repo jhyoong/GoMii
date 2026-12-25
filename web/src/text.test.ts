@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { route } from './app'
 import { wordAt } from './composer'
-import { ago, mark } from './sessions'
+import { mark } from './sessions'
 import { exact, Markdown, safeURL } from './text'
 import type { Listed, State } from './api'
 
@@ -65,14 +65,13 @@ test('addresses', () => {
   expect(route('#/s/%')).toEqual({ name: 'sessions' })
 })
 
-test('marks and times', () => {
+test('marks', () => {
   const s = { id: 'a', parked: false, live: false } as Listed
   const app = { process: 'none' } as State
   expect(mark(s, app)).toBeUndefined()
-  expect(mark({ ...s, parked: true }, app)?.waits).toBe(true)
-  expect(mark({ ...s, live: true, lockMode: 'foreground' }, app)?.text).toBe('Open in a terminal')
+  expect(mark({ ...s, parked: true }, app)).toEqual({ icon: 'clock', text: 'Waits for you', waits: true })
+  expect(mark({ ...s, live: true, lockMode: 'foreground' }, app)).toEqual({ icon: 'terminal', text: 'Open in a terminal' })
+  expect(mark({ ...s, live: true, lockMode: 'background' }, app)).toEqual({ icon: 'spinner', text: 'Running in the background' })
+  expect(mark({ ...s, live: true }, { ...app, session: 'a', process: 'running' })).toEqual({ icon: 'spinner', text: 'Running' })
   expect(mark({ ...s, live: true }, { ...app, session: 'a', process: 'waiting' })?.waits).toBe(true)
-  const now = new Date('2026-12-24T12:00:00Z')
-  expect(ago(new Date('2026-12-24T11:59:50Z'), now)).toBe('just now')
-  expect(ago(new Date('2026-12-24T09:00:00Z'), now)).toBe('3 hours ago')
 })

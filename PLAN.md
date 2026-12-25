@@ -156,10 +156,16 @@ GoMii takes a certificate and key file, so all three work.
 
 ## Screens
 
-1. **Sessions:** grouped by project, newest first. Marks for running, waiting for you, parked, and open in the TUI. A button for a new session.
-2. **Chat:** messages, thinking (closed), and one line per tool call that opens. Subagents are a line that opens their own view. Below: the input box with Send, Steer or Queue as the state requires, and Stop. A status line shows model, mode and how full the context is.
-3. **Approval:** a sheet from the bottom with the full command, its folder and the classifier's reason. Buttons: Allow, Always allow (with the pattern to edit), Deny, Deny with a message, Deny and stop. A password field when sudo needs it.
-4. **Question:** tabs for several questions, options to tap, and a text field.
+1. **Sessions:** those that wait for you first, then grouped by project, newest first. An icon shows what runs and what is open in the TUI. A plus for a new session, and a gear for the theme and to log out.
+2. **Chat:** your messages have a bar on the left. Thinking (closed) and each tool call are one line that opens. Subagents are a line that opens their own view. The dock at the bottom has the message box, and below it a picture, the approval mode, how full the context is, Stop and Send. The message box says if Send will send, steer or queue.
+3. **Approval:** takes the place of the dock, with the full command, its folder and the classifier's reason. Buttons: Allow, Always allow (with the pattern to edit), Deny, Deny with a message, Deny and stop. A password field when sudo needs it.
+4. **Question:** the same panel, with tabs for several questions, options to tap, and a text field.
+
+**Themes:** Harbour, Graphite and Pine, all dark. A theme changes colours only (`web/src/theme.css`), and each device keeps its own.
+
+**Desktop:** from 1000px wide the session list stays open next to the chat. Below that, GoMii looks as on a phone.
+
+The design is in [docs/superpowers/specs/2026-12-25-ui-redesign-design.md](docs/superpowers/specs/2026-12-25-ui-redesign-design.md).
 
 ## Config: `~/.gomii/config.json`
 

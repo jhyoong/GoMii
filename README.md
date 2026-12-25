@@ -3,7 +3,7 @@ Webapp built based on GoHome
 
 Just like the project name, `trash` in Go! 
 
-GoMii runs [gohome](https://github.com/jhyoong/GoHome) sessions from a phone on your own network. The design is in [PLAN.md](PLAN.md).
+GoMii runs [gohome](https://github.com/jhyoong/GoHome) sessions from a phone on your own network. It works in a desktop browser too. The design is in [PLAN.md](PLAN.md).
 
 **Status:** everything under "In version 1" in PLAN.md works: chat, approvals, questions, subagents, pictures, and changing the model and mode. There are no notifications yet.
 
@@ -42,6 +42,7 @@ make test-gohome GOHOME=/path/to/gohome       # all Go tests, with the real goho
 - **One run at a time.** Another session can start when the first one is done, stopped or put aside.
 - **Terminal and phone.** Both can open the same session, but not at the same time. GoMii lets go of a session 10 minutes after its last run (`idleCloseMinutes`), or when you use another one.
 - **Restart.** A run goes on when GoMii stops. At the next approval it waits, and you continue it from the session list.
+- **Theme:** the gear on the session list has three. Each device keeps its own.
 - **On the Home Screen (iPhone):** open GoMii in Safari, tap Share, then Add to Home Screen.
 
 ## Develop

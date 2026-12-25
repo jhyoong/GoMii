@@ -1,18 +1,10 @@
-/* Colours of a Japanese city's rubbish bags: thin plastic, blue print, yellow tie. */
 :root {
-  color-scheme: light dark;
-  --ground: light-dark(#dfe8e6, #101a3c);
-  --plastic: light-dark(#f3f8f6, #1c2959);
-  --print: light-dark(#182a6e, #e4eaff);
-  --print-soft: light-dark(#4d5b8c, #a9b5e2);
-  --action: light-dark(#2546c4, #9db0ff);
-  --on-action: light-dark(#ffffff, #101a3c);
-  --tie: #f6c90e;
-  --stop: light-dark(#b8261b, #ff9d92);
-
-  font: 400 1.0625rem/1.5 'M PLUS Rounded 1c', system-ui, sans-serif;
-  color: var(--print);
-  background: var(--ground);
+  font:
+    400 1rem/1.45 'Hanken Grotesk',
+    system-ui,
+    sans-serif;
+  color: var(--text);
+  background: var(--bg);
   -webkit-text-size-adjust: 100%;
 }
 
@@ -22,30 +14,95 @@
 }
 
 body {
-  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
 }
 
 h1,
 h2 {
   line-height: 1.2;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 code {
-  font: 0.9em ui-monospace, monospace;
+  font:
+    0.9em ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
+}
+
+pre code {
+  font: inherit;
 }
 
 button,
 .button {
-  min-height: 3rem;
-  padding: 0 1.25rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
   border: 0;
-  border-radius: 1rem;
+  border-radius: 0.625rem;
   font: inherit;
-  font-weight: 700;
-  color: var(--on-action);
-  background: var(--action);
+  font-weight: 600;
+  color: var(--bg);
+  background: var(--acc);
   cursor: pointer;
+}
+
+.icon {
+  display: block;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon .full {
+  fill: currentColor;
+}
+
+.icon-spinner {
+  animation: turn 1.2s linear infinite;
+}
+
+.icon-ring circle {
+  stroke: var(--ring);
+  stroke-width: 3;
+  stroke-linecap: butt;
+}
+
+.icon-ring circle + circle {
+  stroke: var(--soft);
+}
+
+button.only-icon,
+a.only-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  color: var(--soft);
+  background: none;
+}
+
+/* A full-width button in a list of them. */
+button.line {
+  display: flex;
+  gap: 0.875rem;
+  align-items: center;
+  width: calc(100% + 2.5rem);
+  margin: 0 -1.25rem;
+  padding: 0 1.25rem;
+  border-radius: 0;
+  font-weight: 400;
+  text-align: left;
+  color: var(--text);
+  background: none;
 }
 
 a.button {
@@ -55,134 +112,177 @@ a.button {
 }
 
 a {
-  color: var(--action);
+  color: var(--acc);
 }
 
 button:disabled {
-  opacity: 0.6;
+  opacity: 0.5;
+  cursor: default;
 }
 
 button.quiet {
   padding: 0 0.5rem;
-  color: var(--action);
+  color: var(--acc);
   background: none;
 }
 
 :focus-visible {
-  outline: 3px solid var(--action);
-  outline-offset: 3px;
+  outline: 2px solid var(--acc);
+  outline-offset: 2px;
 }
 
 .error {
+  overflow-wrap: anywhere;
   color: var(--stop);
-  font-weight: 700;
+  font-weight: 600;
 }
 
-.offline {
-  margin: 0;
+.no-connection {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
   padding: 0.5rem 1.25rem;
-  color: #182a6e;
-  background: var(--tie);
-  font-weight: 700;
+  font-size: 0.875rem;
+  color: var(--soft);
+  background: var(--card);
 }
 
-/* Login: the form is the bag. */
+/* Login: the form lies on a bag, which goes on below the screen. */
 .login {
-  display: grid;
-  place-items: center;
-  min-height: 85dvh;
-  padding: 5rem 1.25rem 1.25rem;
-}
-
-.bag {
   position: relative;
   display: grid;
-  width: min(100%, 23rem);
-  padding: 2.5rem 2rem 2rem;
-  border-radius: 7rem 7rem 2.5rem 2.5rem / 5rem 5rem 2.5rem 2.5rem;
-  background: var(--plastic);
+  place-items: center;
+  height: calc(var(--height, 100dvh) - env(safe-area-inset-top));
+  container-type: size;
+  overflow: hidden;
 }
 
-.knot {
+.login form {
+  position: relative;
+  display: grid;
+  width: min(100% - 4rem, 20rem);
+  margin-top: clamp(0rem, (var(--height, 100dvh) - 30rem) * 0.6, 5rem); /* room for the knot, but not with the keyboard open */
+}
+
+.login .bag {
   position: absolute;
-  bottom: calc(100% - 0.75rem);
+  z-index: -1;
+  top: -16rem;
   left: 50%;
-  width: 9rem;
+  width: 37.5rem;
+  overflow: visible; /* the bag goes on, however high the screen is */
   translate: -50%;
-  fill: var(--plastic);
+  fill: var(--card);
 }
 
-.knot .tie {
-  stroke: var(--tie);
-  stroke-width: 9;
+@media (min-width: 1000px) {
+  .login .bag {
+    top: -21rem;
+    width: 50rem;
+  }
+}
+
+/* A phone on its side with the keyboard open: only what is needed. */
+@container (max-height: 18rem) {
+  .login :is(h1, h1 + p) {
+    display: none;
+  }
+
+  .login .error {
+    min-height: 0.75rem;
+    margin: 0;
+  }
+}
+
+.bag .folds {
+  fill: none;
+  stroke: var(--up);
+  stroke-width: 2;
   stroke-linecap: round;
 }
 
-.bag h1 {
-  font-size: 2.75rem;
-  text-align: center;
+.bag .tie {
+  fill: none;
+  stroke: var(--wait);
+  stroke-width: 7;
+  stroke-linecap: round;
 }
 
-.bag h1 + p {
-  text-wrap: balance;
-  margin-bottom: 1.75rem;
-  text-align: center;
-  color: var(--print-soft);
+.login h1 {
+  font-size: 1.875rem;
 }
 
-.bag label {
-  margin-bottom: 0.25rem;
-  font-weight: 700;
+.login h1 + p {
+  margin: 0.25rem 0 1.5rem;
+  color: var(--soft);
 }
 
-.bag input {
-  width: 100%;
-  height: 3rem;
-  padding: 0 1rem;
-  border: 2px solid var(--print-soft);
-  border-radius: 1rem;
-  font: inherit;
-  color: inherit;
-  background: var(--ground);
+.login label {
+  margin-bottom: 0.375rem;
+  font-size: 0.875rem;
+  font-weight: 500;
 }
 
-.bag input[hidden] {
+.login input[hidden] {
   display: none;
 }
 
-.bag .error {
+.login .error {
   min-height: 1.5rem;
-  margin: 0.25rem 0 0.75rem;
+  margin: 0.25rem 0 0.5rem;
+  font-size: 0.875rem;
 }
 
 button.soft,
 a.button.soft {
-  color: var(--print);
-  background: var(--plastic);
+  color: var(--text);
+  background: var(--up);
 }
 
-button.stop {
+button.stop,
+button.line.stop {
   color: var(--stop);
 }
 
 .soft-text {
   overflow-wrap: anywhere;
-  font-size: 0.9375rem;
-  color: var(--print-soft);
+  font-size: 0.8125rem;
+  color: var(--soft);
 }
 
 input:not([type='radio'], [type='checkbox']),
 textarea,
 select {
   width: 100%;
-  min-height: 3rem;
-  padding: 0.625rem 1rem;
-  border: 2px solid var(--print-soft);
-  border-radius: 1rem;
+  min-height: 2.75rem;
+  padding: 0.5625rem 0.875rem;
+  border: 1px solid var(--edge);
+  border-radius: 0.625rem;
   font: inherit; /* below 16px iOS zooms in */
   font-weight: 400;
   color: inherit;
-  background: var(--ground);
+  background: var(--bg);
+}
+
+select {
+  padding-right: 2.5rem;
+  appearance: none;
+  text-overflow: ellipsis;
+}
+
+.select {
+  position: relative;
+  display: block;
+  margin-top: 0.375rem;
+}
+
+.select .icon {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  color: var(--soft);
+  pointer-events: none;
+  rotate: 90deg;
 }
 
 textarea {
@@ -192,7 +292,7 @@ textarea {
 
 label {
   display: block;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 fieldset {
@@ -203,7 +303,11 @@ fieldset {
 
 pre,
 .code {
-  font: 0.875rem/1.5 ui-monospace, monospace;
+  font:
+    0.8125rem/1.5 ui-monospace,
+    Menlo,
+    Consolas,
+    monospace;
 }
 
 input.code {
@@ -217,25 +321,28 @@ pre {
 
 mark {
   border-radius: 0.25rem;
-  color: #182a6e;
-  background: var(--tie);
+  color: var(--bg);
+  background: var(--wait);
 }
 
-/* Yellow is only for what waits for the user. */
-.tie {
+/* --wait is only for what waits for the user. */
+.waiting {
   display: flex;
+  gap: 0.75rem;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
+  min-height: 2.75rem;
   padding: 0.5rem 1.25rem;
-  font-weight: 700;
-  color: #182a6e;
-  background: var(--tie);
+  text-decoration: none;
+  color: var(--wait);
+  background: color-mix(in srgb, var(--wait) 13%, var(--bg));
 }
 
-.tie button {
-  color: #ffffff;
-  background: #182a6e;
+.waiting p {
+  flex: 1;
+}
+
+.waiting button {
+  background: var(--wait);
 }
 
 .row {
@@ -260,9 +367,10 @@ mark {
   display: flex;
   gap: 0.75rem;
   align-items: start;
-  min-height: 3rem;
+  min-height: 2.75rem;
   padding: 0.625rem 0;
   font-weight: 400;
+  cursor: pointer;
 }
 
 .option input {
@@ -270,17 +378,22 @@ mark {
   width: 1.25rem;
   height: 1.25rem;
   margin: 0.125rem 0 0;
-  accent-color: var(--action);
+  accent-color: var(--acc);
+}
+
+.option strong {
+  font-weight: 500;
 }
 
 .option small {
   display: block;
-  color: var(--print-soft);
+  font-size: 0.8125rem;
+  color: var(--soft);
 }
 
 legend {
   padding: 0;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* Sessions and the form for a new one. */
@@ -292,104 +405,153 @@ legend {
   padding: 1rem 1.25rem 2rem;
 }
 
-.page > .offline {
-  margin: -1rem -1.25rem 0;
+/* The bar on top of each screen. */
+.bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-height: 3.5rem;
+  padding: 0 0.5rem;
+  border-bottom: 1px solid var(--line);
 }
 
-.page header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+.bar h1 {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 1rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sessions .bar h1 {
+  padding-left: 0.75rem;
+  font-size: 1.25rem;
+}
+
+/* Sessions: rows from edge to edge. */
+.sessions {
+  padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+}
+
+.sessions > p,
+.sessions section > p {
+  padding: 0.5rem 1.25rem;
+}
+
+.sessions ul {
+  padding: 0;
+  list-style: none;
+}
+
+.sessions .quiet {
+  margin: 0 0.75rem;
+  font-size: 0.875rem;
 }
 
 .project {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding-top: 1rem;
-}
-
-.project .button {
-  flex: none;
-}
-
-.list {
-  padding: 0;
-  list-style: none;
-}
-
-.list a {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0 0.75rem;
+  min-height: 2.75rem;
   margin-top: 0.5rem;
-  padding: 0.75rem 1rem;
-  border-radius: 1rem;
-  color: inherit;
-  text-decoration: none;
-  background: var(--plastic);
+  padding: 0 0.5rem 0 1.25rem;
 }
 
-.list .title {
-  grid-column: 1 / -1;
+.project h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--soft);
+}
+
+.project small {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.session {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  text-decoration: none;
+  color: var(--text);
+}
+
+.session > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.session .title {
+  display: block;
   overflow: hidden;
-  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.mark {
-  font-size: 0.9375rem;
-  font-weight: 700;
+.session time {
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  color: var(--soft);
 }
 
-.mark.waits {
-  padding: 0 0.625rem;
-  border-radius: 1rem;
-  color: #182a6e;
-  background: var(--tie);
+.session .icon {
+  width: 1.0625rem;
+  height: 1.0625rem;
+  color: var(--soft);
 }
 
-.back {
-  display: inline-flex;
-  align-items: center;
-  min-height: 3rem;
-  font-weight: 700;
-  text-decoration: none;
+.session .icon-spinner {
+  color: var(--acc);
 }
 
-.back::before {
-  width: 0.625rem;
-  height: 0.625rem;
-  margin-right: 0.375rem;
-  border: solid currentColor;
-  border-width: 0 0 3px 3px;
-  content: '';
-  rotate: 45deg;
+.waits .session {
+  min-height: 3.75rem;
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--wait) 13%, var(--bg));
+}
+
+.waits .title {
+  font-weight: 500;
+}
+
+.waits .icon,
+.waits small {
+  color: var(--wait);
+}
+
+.waits small {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: 0.8125rem;
 }
 
 /* Chat: the messages scroll, the rest stays. */
 .chat {
   display: flex;
   flex-direction: column;
-  height: calc(var(--height, 100dvh) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
-  max-width: 50rem;
-  margin: 0 auto;
+  height: calc(var(--height, 100dvh) - env(safe-area-inset-top));
 }
 
-.chat header {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0 1rem;
+/* The form of a new session. */
+.form {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  gap: 1.5rem;
+  min-height: 0;
+  padding: 1.25rem;
+  overflow-y: auto;
 }
 
-.chat h1 {
-  overflow: hidden;
-  font-size: 1.0625rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.form h2 {
+  overflow-wrap: anywhere;
+  font-size: 1.25rem;
 }
 
 .timeline {
@@ -404,6 +566,10 @@ legend {
   margin-top: 0.75rem;
 }
 
+.timeline > .call-line + .call-line {
+  margin-top: 0;
+}
+
 .timeline img {
   display: block;
   width: auto;
@@ -411,23 +577,26 @@ legend {
   height: auto;
   max-height: 16rem;
   margin-top: 0.5rem;
-  border-radius: 0.75rem;
+  border-radius: 0.625rem;
 }
 
 .user {
-  width: fit-content;
-  max-width: 88%;
-  margin-left: auto;
-  padding: 0.625rem 1rem;
-  border-radius: 1.25rem 1.25rem 0.25rem 1.25rem;
+  padding: 0.0625rem 0 0.0625rem 0.8125rem;
+  border-left: 3px solid var(--acc);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
-  background: var(--plastic);
+  font-weight: 500;
+  color: var(--strong);
 }
 
+.user .soft-text {
+  font-weight: 400;
+}
+
+/* Not read by the model yet. */
 .user.pending {
-  border: 2px dashed var(--print-soft);
-  background: none;
+  border-left-style: dashed;
+  color: var(--text);
 }
 
 .markdown {
@@ -440,7 +609,12 @@ legend {
 }
 
 .markdown .heading {
-  font-weight: 800;
+  font-weight: 600;
+  color: var(--strong);
+}
+
+.markdown .heading:is([aria-level='3'], [aria-level='4']) {
+  font-size: 1.0625rem;
 }
 
 .markdown :is(ul, ol) {
@@ -450,12 +624,12 @@ legend {
 .markdown pre {
   padding: 0.75rem 1rem;
   border-radius: 0.75rem;
-  background: var(--plastic);
+  background: var(--card);
 }
 
 .markdown blockquote {
   padding-left: 0.875rem;
-  border-left: 3px solid var(--print-soft);
+  border-left: 3px solid var(--soft);
 }
 
 .markdown .wide {
@@ -463,80 +637,101 @@ legend {
 }
 
 .markdown :is(th, td) {
+  min-width: 5rem;
+  overflow-wrap: break-word; /* the table scrolls instead */
   padding: 0.25rem 0.75rem 0.25rem 0;
   text-align: left;
   vertical-align: top;
 }
 
-summary {
-  min-height: 2.5rem;
-  line-height: 2.5rem;
+/* A call of a tool, or a thought: one line that opens. */
+.call-line summary {
+  display: flex;
+  gap: 0.625rem;
+  align-items: center;
+  min-height: 2.25rem;
+  list-style: none;
+  color: var(--soft);
   cursor: pointer;
 }
 
-.thinking {
-  color: var(--print-soft);
+.call-line summary::-webkit-details-marker {
+  display: none;
 }
 
-.thinking p {
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
+.call-line .icon {
+  width: 1.0625rem;
+  height: 1.0625rem;
 }
 
-.tool summary {
+.call-line .what {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
-  list-style: none;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.tool summary::-webkit-details-marker {
-  display: none;
+.call-line strong {
+  flex: none;
+  max-width: 50%;
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.tool .line {
-  font: 0.875rem ui-monospace, monospace;
-  color: var(--print-soft);
+.call-line.running summary {
+  color: var(--acc);
 }
 
-.tool pre {
+.call-line .icon-cross {
+  color: var(--stop);
+}
+
+.call-line .icon-chevron {
+  transition: rotate 0.15s;
+}
+
+.call-line[open] .icon-chevron {
+  rotate: 90deg;
+}
+
+.call-line[open] {
+  padding-bottom: 0.5rem;
+}
+
+.call-line > :not(summary) {
+  margin-left: 1.6875rem;
+}
+
+.call-line .button {
+  margin-bottom: 0.5rem;
+}
+
+.call-line pre {
   max-height: 20rem;
   margin-bottom: 0.5rem;
-  padding: 0.75rem 1rem;
+  padding: 0.5rem 0.75rem;
   overflow-y: auto;
-  border-radius: 0.75rem;
-  background: var(--plastic);
+  border-radius: 0.5rem;
+  background: var(--card);
 }
 
-.state {
-  display: inline-block;
-  width: 0.75rem;
-  height: 0.75rem;
-  margin-right: 0.375rem;
-  border: 2px solid var(--print-soft);
-  border-radius: 50%;
+.tool-name {
+  margin-bottom: 0.25rem;
+  overflow-wrap: anywhere;
+  font-weight: 500;
 }
 
-.state.done {
-  border-color: var(--action);
-  background: var(--action);
-}
-
-.state.failed {
-  border-color: var(--stop);
-  border-radius: 0.125rem;
-  background: var(--stop);
-}
-
-.state.running {
-  border-color: var(--action);
-  border-right-color: transparent;
-  animation: turn 1s linear infinite;
+.thought {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  color: var(--soft);
 }
 
 .doing {
-  font-weight: 700;
-  color: var(--print-soft);
+  color: var(--soft);
 }
 
 @keyframes turn {
@@ -546,8 +741,9 @@ summary {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .state.running {
-    animation: none;
+  * {
+    animation: none !important;
+    transition: none !important;
   }
 }
 
@@ -560,55 +756,151 @@ summary {
 .below > .error,
 .notice,
 .conflict {
-  padding: 0.75rem 1rem;
+  padding: 0.75rem 1.25rem;
 }
 
+.notice,
 .conflict {
   display: grid;
   gap: 0.75rem;
+  border-top: 1px solid var(--line);
+  background: var(--card);
 }
 
+.notice {
+  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+}
+
+/* Nothing below the messages, as in the view of a subagent that is done. */
+.chat:has(.below:empty) .timeline {
+  padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+}
+
+/* The dock: the message, and below it all controls. */
 .composer {
-  position: relative;
-  display: grid;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
+  border-top: 1px solid var(--line);
+  padding: 0.25rem 0.5rem calc(0.25rem + env(safe-area-inset-bottom));
+  background: var(--card);
 }
 
-.page .composer {
-  padding: 0;
+.composer:focus-within {
+  border-top-color: var(--acc);
 }
 
 .composer textarea {
   max-height: 10rem;
+  padding: 0.625rem 0.75rem 0.25rem;
+  border: 0;
+  outline: none; /* the dock shows the focus */
+  background: none;
 }
 
-.composer .row > :last-child {
+.composer textarea::placeholder {
+  color: var(--soft);
+}
+
+.composer > .error {
+  padding: 0.25rem 0.75rem;
+}
+
+.tools,
+.chips {
+  display: flex;
+  align-items: center;
+}
+
+.chips {
+  flex: 1;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+button.chip {
+  min-width: 0;
+  padding: 0;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--text);
+  background: none;
+}
+
+.chip span {
+  display: flex;
+  gap: 0.375rem;
+  align-items: center;
+  height: 2rem;
+  max-width: 12rem;
+  padding: 0 0.625rem;
+  overflow: hidden;
+  border-radius: 0.5rem;
+  white-space: nowrap;
+  background: var(--up);
+}
+
+.chip .icon {
+  width: 0.9375rem;
+  height: 0.9375rem;
+}
+
+.chip.yolo {
+  color: var(--stop);
+}
+
+.chip.model span {
+  display: block;
+  line-height: 2rem;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 999.98px) {
+  .chip.model {
+    display: none;
+  }
+}
+
+button.only-icon.stop {
   margin-left: auto;
+  color: var(--stop);
 }
 
-.composer .row > * {
-  flex: none;
+/* 44px to tap, 36px to see. */
+button.only-icon.send {
+  width: 3.25rem;
+  margin-left: auto;
+  border: solid transparent;
+  border-width: 0.25rem;
+  border-radius: 0.875rem;
+  color: var(--bg);
+  background: var(--acc) padding-box;
+}
+
+.stop + button.only-icon.send,
+.chips + button.only-icon.send {
+  margin-left: 0;
 }
 
 .found {
   max-height: 12rem;
-  padding: 0.25rem 1rem;
+  margin-bottom: 0.25rem;
+  padding: 0;
   overflow-y: auto;
-  border-radius: 1rem;
+  border-bottom: 1px solid var(--line);
   list-style: none;
-  background: var(--plastic);
 }
 
 .found button {
   width: 100%;
+  padding: 0 0.75rem;
   overflow-wrap: anywhere;
+  font-weight: 400;
   text-align: left;
+  color: var(--text);
 }
 
 .pictures {
   display: flex;
   gap: 0.5rem;
+  padding: 0.5rem 0.75rem 0;
   overflow-x: auto;
 }
 
@@ -626,67 +918,126 @@ summary {
   object-fit: cover;
 }
 
-.status {
-  display: flex;
-  gap: 1rem;
-  width: 100%;
-  min-height: 2.75rem;
-  padding: 0 1rem;
-  font-size: 0.9375rem;
-  font-weight: 400;
-  color: var(--print-soft);
-  background: none;
+/* An approval or a question, in the place of the dock. */
+.prompt {
+  padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+  border-top: 2px solid var(--wait);
+  background: var(--card);
 }
 
-.danger {
-  font-weight: 700;
-  color: var(--stop);
+.prompt fieldset > :not(.call, .answers) {
+  margin: 0.75rem 1.25rem;
 }
 
-/* An approval is a bag with its yellow tie. */
-.sheet {
-  padding: 1rem;
-  border-top: 0.5rem solid var(--tie);
-  border-radius: 1.5rem 1.5rem 0 0;
-  background: var(--plastic);
-}
-
-.sheet fieldset {
-  display: grid;
-  gap: 0.75rem;
-}
-
-.sheet h2 {
+.prompt h2 {
   overflow-wrap: anywhere;
-  font-size: 1.25rem;
+  font-size: 1.0625rem;
 }
 
-.sheet .call {
+.prompt .call {
   display: grid;
   gap: 0.5rem;
-  max-height: calc(var(--height, 100dvh) * 0.35);
-  padding: 0.75rem 1rem;
+  max-height: calc(var(--height, 100dvh) * 0.3);
+  padding: 0.75rem 1.25rem;
   overflow-y: auto;
-  border-radius: 1rem;
   overflow-wrap: anywhere;
-  background: var(--ground);
+  background: var(--bg);
 }
 
-.sheet dt {
-  font-size: 0.9375rem;
-  color: var(--print-soft);
+.prompt .call:focus-visible {
+  outline-offset: -2px;
 }
 
-.sheet dd {
+.prompt dl {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.prompt dt {
+  font-size: 0.8125rem;
+  color: var(--soft);
+}
+
+.prompt dd {
   margin: 0;
 }
 
-.sheet .error:empty {
+.prompt .error:empty {
   display: none;
 }
 
-.sheet button.soft {
-  background: var(--ground);
+.prompt label:not(.option) > :is(input, textarea) {
+  margin-top: 0.375rem;
+}
+
+.more {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.answers button {
+  display: flex;
+  gap: 0.875rem;
+  align-items: center;
+  width: 100%;
+  min-height: 2.875rem;
+  padding: 0 1.25rem;
+  border-radius: 0;
+  font-weight: 400;
+  color: var(--text);
+  background: none;
+}
+
+.answers button + button {
+  border-top: 1px solid var(--up);
+}
+
+.answers .allow {
+  font-weight: 600;
+  color: var(--acc);
+}
+
+.answers button.stop {
+  color: var(--stop);
+}
+
+@media (min-width: 1000px) {
+  .answers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.75rem 0.75rem 0;
+  }
+
+  .answers button {
+    gap: 0.5rem;
+    order: 1;
+    width: auto;
+    min-height: 2.75rem;
+    padding: 0 0.625rem;
+    border-radius: 0.625rem;
+  }
+
+  .answers button + button {
+    border-top: 0;
+  }
+
+  .answers .allow {
+    order: 0;
+    padding: 0 1rem;
+    color: var(--bg);
+    background: var(--acc);
+  }
+
+  .answers .deny {
+    order: 0;
+    padding: 0 1rem;
+    background: var(--up);
+  }
+
+  .answers button.stop {
+    margin-left: auto;
+  }
 }
 
 .tabs {
@@ -696,50 +1047,247 @@ summary {
 }
 
 .tabs button {
+  display: flex;
   flex: none;
-  color: var(--print);
-  background: var(--ground);
+  gap: 0.375rem;
+  align-items: center;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text);
+  background: var(--up);
 }
 
-.tabs button.given {
-  text-decoration: underline;
+.tabs .icon {
+  width: 1.0625rem;
+  height: 1.0625rem;
 }
 
 .tabs button[aria-selected='true'] {
-  color: var(--on-action);
-  background: var(--action);
+  color: var(--bg);
+  background: var(--acc);
 }
 
+/* Sheets */
 dialog {
-  width: min(100%, 30rem);
+  width: 100%;
   max-width: 100%;
   max-height: 90%;
-  margin: auto auto 0;
+  margin: auto 0 0;
   padding: 0;
   border: 0;
-  border-radius: 1.5rem 1.5rem 0 0;
+  border-radius: 1rem 1rem 0 0;
   color: inherit;
-  background: var(--ground);
+  background: var(--card);
 }
 
 dialog::backdrop {
-  background: rgb(16 26 60 / 0.5);
-}
-
-.settings {
-  display: grid;
-  gap: 1rem;
-  padding: 1.5rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+  background: var(--shade);
 }
 
 @media (min-width: 40rem) {
   dialog {
+    width: 28rem;
     margin: auto;
-    border-radius: 1.5rem;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
   }
 }
 
-.more {
-  font-size: 0.9375rem;
-  font-weight: 700;
+.sheet {
+  display: grid;
+  gap: 1rem;
+  padding: 0.5rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom));
+}
+
+.sheet header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-right: -0.75rem;
+}
+
+.themes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.themes button {
+  padding: 0 0 0.5rem;
+  overflow: hidden;
+  border: 2px solid var(--up);
+  border-radius: 0.75rem;
+  font-size: 0.875rem;
+  color: var(--text);
+  background: none;
+}
+
+.themes button[aria-pressed='true'] {
+  border-color: var(--acc);
+  font-weight: 600;
+}
+
+.sample {
+  display: grid;
+  gap: 0.375rem;
+  margin-bottom: 0.5rem;
+  padding: 0.875rem 0.75rem;
+  background: var(--bg);
+}
+
+.sample i {
+  height: 0.3125rem;
+  border-radius: 0.1875rem;
+  background: var(--text);
+}
+
+.sample i:nth-child(2) {
+  width: 70%;
+  background: var(--soft);
+}
+
+.sample i:nth-child(3) {
+  width: 40%;
+  background: var(--acc);
+}
+
+.sheet h2 {
+  font-size: 1.0625rem;
+}
+
+.pending .row.small {
+  margin-left: -0.5rem;
+}
+
+.session[aria-current] {
+  background: var(--up);
+}
+
+.waits .session[aria-current] {
+  background: color-mix(in srgb, var(--wait) 24%, var(--bg));
+}
+
+/* A desktop: the list on the left, the session next to it. app.tsx has the same width. */
+@media (min-width: 1000px) {
+  .panes {
+    display: grid;
+    grid-template-columns: 18.75rem minmax(0, 1fr);
+    height: calc(var(--height, 100dvh) - env(safe-area-inset-top));
+  }
+
+  .panes > .sessions {
+    overflow-y: auto;
+    border-right: 1px solid var(--line);
+  }
+
+  .panes > .sessions > .bar {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    background: var(--bg);
+  }
+
+  /* Who waits is always in view, wherever the list is. */
+  .panes > .sessions > .waits {
+    position: sticky;
+    z-index: 1;
+    top: 3.5rem;
+    max-height: 40%;
+    overflow-y: auto;
+    background: var(--bg);
+  }
+
+  /* The list shows both already. */
+  .back[href='#/'],
+  .waiting.other {
+    display: none;
+  }
+
+  .chat > .bar {
+    padding-left: 1.25rem;
+  }
+
+  .timeline,
+  .form {
+    padding: 1.5rem max(1.25rem, (100% - 47.5rem) / 2);
+  }
+
+  .below > * {
+    width: min(100% - 2.5rem, 47.5rem);
+    margin: 0 auto 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+  }
+
+  .below > .error {
+    border: 0;
+  }
+
+  .below > .prompt {
+    border-top: 2px solid var(--wait);
+    border-radius: 0 0 0.75rem 0.75rem;
+    overflow: hidden;
+  }
+
+  .composer:focus-within {
+    border-color: var(--acc);
+  }
+
+  .nothing {
+    display: grid;
+    place-items: center;
+    color: var(--soft);
+  }
+}
+
+@media (hover: hover) {
+  .session:hover:not([aria-current]) {
+    background: var(--card);
+  }
+
+  .waits .session:hover:not([aria-current]) {
+    background: color-mix(in srgb, var(--wait) 18%, var(--bg));
+  }
+
+  .only-icon:hover:not(:disabled),
+  .call-line summary:hover {
+    color: var(--text);
+  }
+
+  button.only-icon.stop:hover {
+    color: var(--stop);
+  }
+
+  button.only-icon.send:hover:not(:disabled) {
+    color: var(--bg);
+  }
+
+  .answers button:hover:not(:disabled),
+  button.line:hover:not(:disabled),
+  .found button:hover {
+    background: var(--up);
+  }
+
+  :is(button, .button):hover:not(:disabled, .only-icon:not(.send)) {
+    filter: brightness(1.08);
+  }
+
+  .answers .allow:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--acc) 16%, var(--card));
+  }
+}
+
+@media (hover: hover) and (min-width: 1000px) {
+  .answers .allow:hover:not(:disabled) {
+    background: var(--acc);
+  }
+}
+
+:is(button, .button, .session):active:not(:disabled) {
+  filter: brightness(0.92);
+}
+
+.session .icon-dot {
+  opacity: 0.5;
 }

@@ -1,0 +1,48 @@
+/* The only place with colours. The same names in every theme; see theme.ts. */
+:root,
+[data-theme='harbour'] {
+  color-scheme: dark;
+  --shade: rgb(0 0 0 / 0.5); /* behind a sheet */
+  --bg: #19212b;
+  --card: #222c38; /* panels, sheets, the dock */
+  --up: #2c3847; /* chips, the open session, second buttons */
+  --line: #2b3643;
+  --ring: #4a5a6d; /* the empty part of the context ring */
+  --edge: #627790; /* borders of fields: 3:1 on --card */
+  --text: #d3dae2;
+  --strong: #eaf0f6; /* what the user wrote */
+  --soft: #95a3b3;
+  --acc: #93b1cf;
+  --wait: #d5b377; /* only for what waits for the user */
+  --stop: #dc9a9a;
+}
+
+[data-theme='graphite'] {
+  --bg: #201f1e;
+  --card: #2b2a28;
+  --up: #383633;
+  --line: #383633;
+  --ring: #57534e;
+  --edge: #78736c;
+  --text: #dedad4;
+  --strong: #f2eee8;
+  --soft: #a8a39c;
+  --acc: #d4cec4;
+  --wait: #d8b36c;
+  --stop: #dd9a8a;
+}
+
+[data-theme='pine'] {
+  --bg: #1b211e;
+  --card: #242b27;
+  --up: #303934;
+  --line: #2f3833;
+  --ring: #505d55;
+  --edge: #66776d;
+  --text: #dbdacc;
+  --strong: #efeee2;
+  --soft: #9da69b;
+  --acc: #aac0a0;
+  --wait: #d6b070;
+  --stop: #d99a88;
+}
