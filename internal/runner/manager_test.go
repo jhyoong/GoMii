@@ -314,11 +314,11 @@ func TestMessageToAParkedSession(t *testing.T) {
 	f.send(id, "and this", "steered")
 	s := f.process("waiting")
 	f.must(f.Answer(s.Prompt.ID, Answer{Decision: "deny_stop"}))
-	if s := f.process("idle"); len(s.Steers) != 0 {
-		t.Errorf("steers: %v", s.Steers)
+	// The session reads no more messages, so it goes back to the input box.
+	if s := f.process("idle"); len(s.Steers) != 0 || s.Returned[id] != "and this" {
+		t.Errorf("steers: %v, returned: %v", s.Steers, s.Returned)
 	}
-	// gohome still hands it to the session.
-	if got := texts(f.view(id).Messages); got != "user:go|call:shell|user:and this" {
+	if got := texts(f.view(id).Messages); got != "user:go|call:shell" {
 		t.Error(got)
 	}
 }
