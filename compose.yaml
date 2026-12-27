@@ -1,0 +1,60 @@
+# GoMii in a container. Use it through the Makefile: make up, make down, make dev.
+# Settings go in .env, see .env.example.
+name: gomii
+
+x-gomii: &gomii
+  image: gomii:local
+  build:
+    context: .
+    target: final
+    args:
+      GOHOME_IMAGE: ${GOHOME_IMAGE:-jhyoong/gohome:v1.0.0-dev6}
+      EXTRA_PACKAGES: ${EXTRA_PACKAGES:-}
+  init: true
+  user: "${GOMII_UID:-1000}:${GOMII_GID:-1000}"
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  mem_limit: ${GOMII_MEMORY:-4g}
+  pids_limit: ${GOMII_PIDS:-1024}
+  stop_grace_period: 30s # more than docker/run.sh waits
+  extra_hosts: ["host.docker.internal:host-gateway"]
+  logging:
+    driver: json-file
+    options: {max-size: 10m, max-file: "3"}
+
+services:
+  gomii:
+    <<: *gomii
+    restart: unless-stopped
+    ports:
+      - "${GOMII_ADDRESS:-127.0.0.1}:${GOMII_PORT:-8443}:8443"
+    volumes:
+      - type: bind
+        source: ${GOMII_HOME:-${HOME}/gomii}
+        target: /home/gomii
+        bind: {create_host_path: false}
+      # In a volume, because file locks do nothing in folders that Docker Desktop
+      # shares. Two gohomes could then write to the same session.
+      - sessions:/home/gomii/.gohome/sessions
+      # The folder and not the files, so that a renewed certificate is seen.
+      - type: bind
+        source: ${GOMII_CERTS:-${HOME}/gomii-certs}
+        target: /certs
+        read_only: true
+        bind: {create_host_path: false}
+
+  gomii-dev:
+    <<: *gomii
+    profiles: [dev]
+    ports:
+      - "127.0.0.1:8443:8443" # for Vite only: this is plain HTTP
+    volumes:
+      - type: bind
+        source: ${GOMII_DEV_HOME:-${HOME}/gomii-dev}
+        target: /home/gomii
+        bind: {create_host_path: false}
+      - dev-sessions:/home/gomii/.gohome/sessions
+
+volumes:
+  sessions:
+  dev-sessions:

@@ -13,7 +13,7 @@ GoMii should be easy to set up and take down, and the agent should not have acce
 - One command to start, stop and update GoMii.
 - The agent sees only its own home folder and its own clones of projects.
 - Development and deployment use the same image, with separate data.
-- It can move to another computer, macOS or Linux, by copying one folder and one settings file.
+- It can move to another computer, macOS or Linux, by copying one folder and one settings file, after the sessions are packed into that folder.
 
 ## Not goals
 
@@ -64,12 +64,14 @@ One folder on the computer is the home folder in the container, `/home/gomii`:
 ```
 ~/gomii/                deployed
   .gomii/               config.json, auth.json, uploads
-  .gohome/              settings.json, sessions
+  .gohome/              settings.json, logs
   projects/GoMii/       clones, made by you
 ~/gomii-certs/          cert.pem and key.pem, mounted read-only as /certs
 ~/gomii-dev/            the same layout for development, without certificates
 ```
 
+- **Sessions are in a Docker volume,** mounted at `.gohome/sessions`. File locks do nothing in folders that Docker Desktop shares with the Mac, so gohome could not see that a session is open, and two gohomes could write to it. This was found while building. `make down` keeps the volume. To move to another computer, the sessions are packed into a file in the home folder first.
+- `auth.json` also has a lock, and stays in the shared folder. Without the lock, a login and a logout in the same few milliseconds could undo each other.
 - Certificates are mounted as a folder, not as files, so a renewed certificate is seen without a restart.
 - `config.json` uses container paths, such as `/home/gomii/projects/GoMii` and `/certs/cert.pem`. `listen` stays at its default, `0.0.0.0:8443`. Compose decides what is reachable.
 - `settings.json` is a copy with only the models the agent needs. The agent can read its API keys.

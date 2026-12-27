@@ -34,6 +34,9 @@ COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
 RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
  && ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx \
  && useradd --uid 1000 --create-home --shell /bin/bash gomii
+# A new volume for the sessions copies this folder. Any user id may write to it.
+RUN install -d -o gomii -g gomii /home/gomii/.gohome \
+ && install -d -o gomii -g gomii -m 777 /home/gomii/.gohome/sessions
 ENV PATH=/usr/local/go/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
     HOME=/home/gomii \
     GOMII_CONTAINER=1
