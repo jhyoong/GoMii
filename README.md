@@ -18,6 +18,12 @@ make test-gohome GOHOME=/path/to/gohome       # all Go tests, with the real goho
 make -j3 test-container                        # all tests in the container, needs only Docker
 ```
 
+`make test-container` fails in `TestMessageToAParkedSession` with gohome `v1.0.0-dev6`, the default in the image. This test needs a newer gohome. To use one, run `bash docker/dev.sh --build-only slim` in the gohome repo, and then:
+
+```
+make -j3 test-container GOHOME_IMAGE=gohome-dev:slim
+```
+
 ## Deploy
 
 GoMii and gohome run in a Docker container on your computer. You open GoMii from a phone or laptop. You can also run it [without Docker](#without-docker).
@@ -28,7 +34,7 @@ GoMii and gohome run in a Docker container on your computer. You open GoMii from
 |---|---|
 | Change everything in `~/gomii`: its projects, sessions and settings | Read or change other files on the computer |
 | Read the certificate key and the API keys in its settings | Change the certificate |
-| Reach the internet and your home network | Use Docker or become root |
+| Reach the internet, your home network and programs on this computer. On a Mac that includes programs that listen on `127.0.0.1` only | Use Docker or become root |
 
 The sandbox protects your computer. It does not protect GoMii from its own agent, so read what you approve.
 
@@ -212,11 +218,11 @@ Do not run code or `git` commands inside `~/gomii/projects` on the computer. The
 
 ### Move to another computer
 
-Sessions are in a Docker volume, not in `~/gomii`. Pack them, and stop GoMii:
+Sessions are in a Docker volume, not in `~/gomii`. Stop GoMii first, because an open approval is saved only then. Then pack them:
 
 ```
-docker compose exec gomii tar -czf sessions.tgz -C .gohome sessions
 make down
+docker compose run --rm --entrypoint tar gomii -czf sessions.tgz -C .gohome sessions
 ```
 
 Copy `~/gomii` and `.env` to the other computer, and get a certificate there. Then:

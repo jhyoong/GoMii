@@ -98,6 +98,8 @@ Both services have the same rules:
 - Limits of 4 GB of memory and 1024 processes, which `.env` can change. **(call)**
 - No Docker socket, and no mounts except those above.
 
+**What the agent can still reach:** the internet, the home network, and programs on the computer itself. With Docker Desktop that includes programs that listen on `127.0.0.1` only, for example a local database without a password.
+
 **What this does not protect:** the agent runs as the same user as GoMii, as it does today. It can read the certificate key and the password hash, and with approval it can change `config.json`. The sandbox protects the computer, not GoMii from its own agent.
 
 ## Network
