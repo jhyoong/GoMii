@@ -33,8 +33,9 @@ type server struct {
 	cmd         *exec.Cmd
 }
 
-// serve starts gomii as its own process and logs in.
-func startServer(t *testing.T, w *test.World) *server {
+// startServer starts gomii as its own process and logs in. A command starts it
+// in another way.
+func startServer(t *testing.T, w *test.World, command ...string) *server {
 	t.Helper()
 	s := &server{t: t, address: freeAddress(t)}
 	dir := filepath.Join(w.Home, ".gomii")
@@ -43,7 +44,10 @@ func startServer(t *testing.T, w *test.World) *server {
 	}
 	write(t, filepath.Join(dir, "config.json"), fmt.Appendf(nil,
 		`{"listen":%q,"hosts":["127.0.0.1"],"gohome":%q,"projects":[%q]}`, s.address, w.Gohome.Path, w.Project))
-	s.cmd = exec.Command(os.Args[0])
+	if len(command) == 0 {
+		command = []string{os.Args[0]}
+	}
+	s.cmd = exec.Command(command[0], command[1:]...)
 	s.cmd.Env = append(os.Environ(), "GOMII_TEST_MAIN=1")
 	if err := s.cmd.Start(); err != nil {
 		t.Fatal(err)

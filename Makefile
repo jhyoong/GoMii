@@ -2,7 +2,7 @@
 GOHOME ?= $(shell command -v gohome)
 
 .PHONY: all web test test-gohome record image test-image \
-	test-container test-container-go test-container-web
+	test-container test-container-go test-container-web test-container-stop
 
 all: web
 	go build -o gomii ./cmd/gomii
@@ -36,7 +36,7 @@ image:
 	docker build $(BASE) --target final -t gomii:local .
 
 # All tests in the container. With -j3 the parts run side by side.
-test-container: test-container-go test-container-web
+test-container: test-container-go test-container-web test-container-stop
 
 test-image:
 	docker build $(BASE) --target test -t gomii:test .
@@ -46,3 +46,8 @@ test-container-go: test-image
 
 test-container-web: test-image
 	docker run --rm --init gomii:test sh -c 'cd web && npx tsc && npm test'
+
+# On its own, because docker/run.sh ends every gohome in the container.
+test-container-stop: test-image
+	docker run --rm --init -e GOMII_TEST_STOP=1 -e GOMII_TEST_GOHOME=/usr/local/bin/gohome gomii:test \
+		go test -race -count=1 -v -run TestContainerStop ./cmd/gomii

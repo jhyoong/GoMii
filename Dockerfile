@@ -37,10 +37,11 @@ RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
 ENV PATH=/usr/local/go/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
     HOME=/home/gomii \
     GOMII_CONTAINER=1
+COPY --chmod=755 docker/run.sh /usr/local/bin/gomii-run
 COPY --from=go /gomii /usr/local/bin/gomii
 WORKDIR /home/gomii
 USER gomii
-ENTRYPOINT ["gomii"]
+ENTRYPOINT ["gomii-run"]
 
 # The source and its tests, for `make test-container`.
 FROM final AS test
