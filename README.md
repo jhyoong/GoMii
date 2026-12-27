@@ -223,7 +223,7 @@ Copy `~/gomii` and `.env` to the other computer, and get a certificate there. Th
 
 ```
 make image
-docker compose run --rm --entrypoint tar gomii -xzmf sessions.tgz --no-overwrite-dir -C .gohome
+docker compose run --rm --entrypoint tar gomii -xzf sessions.tgz -C .gohome --wildcards 'sessions/*'
 make up
 ```
 
