@@ -15,7 +15,7 @@ import (
 // TestContainerStop runs docker/run.sh, which ends every gohome it can see.
 // It therefore runs only alone in a container: make test-container-stop.
 func TestContainerStop(t *testing.T) {
-	if os.Getenv("GOMII_TEST_STOP") == "" {
+	if os.Getenv("GOMII_TEST_STOP") == "" || os.Getenv("GOMII_CONTAINER") != "1" {
 		t.Skip("run it with `make test-container-stop`")
 	}
 	bin := t.TempDir()
