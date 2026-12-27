@@ -130,7 +130,8 @@ func (p Program) Start(o Options) (*Control, error) {
 	if json.Unmarshal(first, &head) != nil || head.Type != "ready" || json.Unmarshal(first, &c.Ready) != nil {
 		c.cmd.Process.Kill()
 		io.Copy(io.Discard, c.stdout)
-		return nil, failure(c.stderr.String(), errors.Join(errors.New("it did not get ready"), c.cmd.Wait()))
+		ended := c.cmd.Wait() // only then is all of stderr here
+		return nil, failure(c.stderr.String(), errors.Join(errors.New("it did not get ready"), ended))
 	}
 	if c.Ready.Protocol != protocol {
 		c.stdin.Close()
