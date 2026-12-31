@@ -186,6 +186,7 @@ The design is in [docs/superpowers/specs/2026-12-25-ui-redesign-design.md](docs/
 
 **Keep it running:**
 
+- In a container, which is the usual way: Docker starts it again. A run ends with the container, see [the design](docs/superpowers/specs/2026-12-27-docker-design.md).
 - Linux: a systemd user service with `KillMode=process`, so a restart of GoMii does not kill a run, and `loginctl enable-linger`.
 - macOS: a launchd agent with `AbandonProcessGroup`.
 
